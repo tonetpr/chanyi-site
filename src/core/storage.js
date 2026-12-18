@@ -1,17 +1,50 @@
-import {reactive,watch} from 'vue'
-export const prefs=reactive({night:false,sound:true,records:{}})
-const key='zen-play-v1'
-export function restore(raw){
-const {night,sound,records}=JSON.parse(raw)
-if(typeof night!=='boolean'||typeof sound!=='boolean'||!records||typeof records!=='object'||Array.isArray(records)||Object.entries(records).some(([k,r])=>!/^\w+-\d+$/.test(k)||![r.steps,r.seconds].every(n=>Number.isSafeInteger(n)&&n>=0)))throw Error()
-Object.assign(prefs,{night,sound,records})
+import { reactive, watch } from "vue";
+export const prefs = reactive({ night: false, sound: true, records: {} });
+const key = "zen-play-v1";
+export function restore(raw) {
+  const { night, sound, records } = JSON.parse(raw);
+  if (
+    typeof night !== "boolean" ||
+    typeof sound !== "boolean" ||
+    !records ||
+    typeof records !== "object" ||
+    Array.isArray(records) ||
+    Object.entries(records).some(
+      ([k, r]) =>
+        !/^\w+-\d+$/.test(k) ||
+        ![r.steps, r.seconds].every((n) => Number.isSafeInteger(n) && n >= 0),
+    )
+  )
+    throw Error();
+  Object.assign(prefs, { night, sound, records });
 }
-export function init(){
-try{restore(localStorage.getItem(key))}catch{}
-watch(prefs,()=>{document.documentElement.classList.toggle('night',prefs.night)
-try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}},{immediate:true})
+export function init() {
+  try {
+    restore(localStorage.getItem(key));
+  } catch {}
+  watch(
+    prefs,
+    () => {
+      document.documentElement.classList.toggle("night", prefs.night);
+      try {
+        localStorage.setItem(key, JSON.stringify(prefs));
+      } catch {}
+    },
+    { immediate: true },
+  );
 }
-export function backup(){
-const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(prefs)],{type:'application/json'}));a.download='禅弈.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+export function backup() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(prefs)], { type: "application/json" }),
+  );
+  a.download = "禅弈.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-export function best(id){return Object.entries(prefs.records).filter(([k])=>k.startsWith(id+'-')).map(([,r])=>r).sort((a,b)=>a.steps-b.steps)[0]}
+export function best(id) {
+  return Object.entries(prefs.records)
+    .filter(([k]) => k.startsWith(id + "-"))
+    .map(([, r]) => r)
+    .sort((a, b) => a.steps - b.steps)[0];
+}

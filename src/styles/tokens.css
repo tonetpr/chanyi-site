@@ -1,2 +1,19 @@
-:root{--paper:#f4efe6;--ink:#2c2925;--gray:#71695e;--red:#a8382b;--wood:#8c6239;--line:#d8cdbb;--card:#fcf9f2;--brush:STKaiti,KaiTi,'Kaiti SC',FangSong,serif}
-.night{color-scheme:dark;--paper:#201f1c;--ink:#f4efe6;--gray:#c6bcaa;--red:#ef8976;--line:#534b40;--card:#302d28}
+:root {
+  --paper: #f4efe6;
+  --ink: #2c2925;
+  --gray: #71695e;
+  --red: #a8382b;
+  --wood: #8c6239;
+  --line: #d8cdbb;
+  --card: #fcf9f2;
+  --brush: STKaiti, KaiTi, "Kaiti SC", FangSong, serif;
+}
+.night {
+  color-scheme: dark;
+  --paper: #201f1c;
+  --ink: #f4efe6;
+  --gray: #c6bcaa;
+  --red: #ef8976;
+  --line: #534b40;
+  --card: #302d28;
+}
