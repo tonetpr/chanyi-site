@@ -14,9 +14,14 @@ export function session(id) {
     selected = ref(null);
   let engine, timer;
   const key = computed(() => id + "-" + level.value);
+  function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => seconds.value++, 1000);
+  }
   function reset(random = false) {
     clearInterval(timer);
     seconds.value = 0;
+    note.value = "";
     won.value = false;
     selected.value = null;
     history.value = [
@@ -32,14 +37,18 @@ export function session(id) {
     reset(true);
   }
   watch(level, () => reset(true));
+  function over() {
+    return won.value || engine.finished?.(board.value);
+  }
   function move(next) {
-    if (!next || won.value) return;
+    if (!next || over()) return;
     selected.value = null;
-    if (!steps.value) timer = setInterval(() => seconds.value++, 1000);
+    const first = !steps.value;
     history.value.push(next);
     won.value = engine.win(next);
+    if (over()) clearInterval(timer);
+    else if (first) startTimer();
     if (won.value) {
-      clearInterval(timer);
       const old = prefs.records[key.value];
       prefs.records[key.value] = {
         steps: Math.min(old?.steps ?? Infinity, steps.value),
@@ -50,12 +59,13 @@ export function session(id) {
   }
   function undo() {
     if (!steps.value) return;
+    const ended = over();
     history.value.pop();
     selected.value = null;
     if (!steps.value) reset();
-    else if (won.value) {
+    else if (ended) {
       won.value = false;
-      timer = setInterval(() => seconds.value++, 1000);
+      startTimer();
     }
   }
   onUnmounted(() => clearInterval(timer));

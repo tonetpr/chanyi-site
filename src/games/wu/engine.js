@@ -1,0 +1,159 @@
+export const levels = ["初学", "手谈", "宗师"],
+  hint = "执黑先行，横、竖或斜线连成五子即胜。朱点标记白棋末手。",
+  sound = "jade";
+const dirs = [
+  [1, 0],
+  [0, 1],
+  [1, 1],
+  [1, -1],
+];
+export const start = (l = 0) => ({
+  cells: Array(225).fill(0),
+  tier: l,
+  last: -1,
+  line: [],
+  result: "",
+});
+export const win = (b) => b.result === "黑胜";
+export const finished = (b) => !!b.result;
+export function fiveLine(c, i, v) {
+  for (const [dx, dy] of dirs) {
+    const pts = [i];
+    for (const s of [-1, 1]) {
+      let x = i % 15,
+        y = Math.floor(i / 15);
+      while (true) {
+        x += dx * s;
+        y += dy * s;
+        if (x < 0 || x >= 15 || y < 0 || y >= 15 || c[y * 15 + x] !== v) break;
+        pts.push(y * 15 + x);
+      }
+    }
+    if (pts.length >= 5) return pts;
+  }
+  return null;
+}
+function evalPoint(c, i, v, master) {
+  let total = 0,
+    threes = 0,
+    fours = 0;
+  for (const [dx, dy] of dirs) {
+    let n = 1,
+      free = 0,
+      gapN = 0,
+      gapFree = 0;
+    for (const s of [-1, 1]) {
+      let x = i % 15,
+        y = Math.floor(i / 15),
+        gapped = false;
+      while (true) {
+        x += dx * s;
+        y += dy * s;
+        if (x < 0 || x >= 15 || y < 0 || y >= 15) break;
+        const t = c[y * 15 + x];
+        if (t === v) {
+          if (!gapped) n++;
+          else gapN++;
+        } else if (t === 0) {
+          if (!gapped) {
+            free++;
+            if (master) {
+              const nx = x + dx * s,
+                ny = y + dy * s;
+              if (
+                nx >= 0 &&
+                nx < 15 &&
+                ny >= 0 &&
+                ny < 15 &&
+                c[ny * 15 + nx] === v
+              ) {
+                gapped = true;
+                continue;
+              }
+            }
+          } else {
+            gapFree++;
+          }
+          break;
+        } else break;
+      }
+    }
+    if (n >= 5) return 1e7;
+    if (n === 4 && free === 2) return 5e5;
+    if (n === 4 && free === 1) {
+      fours++;
+      total += 18000;
+    } else if (master && n + gapN >= 4 && free >= 1) {
+      fours++;
+      total += 14000;
+    } else if (n === 3 && free === 2) {
+      threes++;
+      total += 5200;
+    } else if (master && n + gapN === 3 && free === 2 && gapFree >= 1) {
+      threes++;
+      total += 3600;
+    } else if (free) {
+      total += [0, 2, 24, 240, 2200][Math.min(4, n)] * (free === 2 ? 4 : 1);
+    }
+  }
+  if (fours >= 2 || (fours >= 1 && threes >= 1)) total += 120000;
+  else if (threes >= 2) total += 45000;
+  return total;
+}
+function hasNeighbor(c, j) {
+  const x = j % 15,
+    y = Math.floor(j / 15);
+  for (let dy = -2; dy <= 2; dy++)
+    for (let dx = -2; dx <= 2; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx,
+        ny = y + dy;
+      if (nx >= 0 && nx < 15 && ny >= 0 && ny < 15 && c[ny * 15 + nx])
+        return true;
+    }
+  return false;
+}
+export function turn(b, i) {
+  if (b.result || b.cells[i] !== 0) return;
+  const cells = b.cells.slice();
+  cells[i] = 1;
+  const bLine = fiveLine(cells, i, 1);
+  if (bLine) return { ...b, cells, line: bLine, result: "黑胜" };
+  const master = b.tier === 2,
+    defenseWeight = [0.03, 0.96, 1.05][b.tier] ?? 0.96;
+  let last = -1,
+    best = -1;
+  cells.forEach((v, j) => {
+    if (v) return;
+    const centerBias = 14 - Math.hypot((j % 15) - 7, Math.floor(j / 15) - 7);
+    if (master && !hasNeighbor(cells, j)) {
+      const val = centerBias * 0.05;
+      if (val > best) {
+        best = val;
+        last = j;
+      }
+      return;
+    }
+    const attack = evalPoint(cells, j, 2, master),
+      block = evalPoint(cells, j, 1, master),
+      value =
+        (attack >= 1e7 ? 2e7 : block >= 1e7 ? 1.5e7 : 0) +
+        attack * 1.12 +
+        block * defenseWeight +
+        centerBias * 0.15;
+    if (value > best) {
+      last = j;
+      best = value;
+    }
+  });
+  if (last < 0) return { ...b, cells, result: "和棋 · 满盘平局" };
+  cells[last] = 2;
+  const wLine = fiveLine(cells, last, 2);
+  return {
+    ...b,
+    cells,
+    last,
+    line: wLine || [],
+    result: wLine ? "白胜 · 可撤销重弈" : "",
+  };
+}

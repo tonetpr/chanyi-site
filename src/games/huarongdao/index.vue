@@ -44,8 +44,7 @@ const pos = (p, i = 10) => ({
       @pointercancel="drag = null"
       @click="$event.detail === 0 && tap(i)"
     >
-      {{ e.names[i] }}</button
-    ><button
+      {{ e.names[i] }}</button><button
       v-for="t in targets"
       class="target"
       aria-label="移到此处"

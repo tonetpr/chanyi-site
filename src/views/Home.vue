@@ -15,7 +15,7 @@ import { games, ready } from "../data/games";
 import { best } from "../core/storage";
 const active = ref("全部");
 function pick() {
-  return ready[Math.floor(Math.random() * 4)].id;
+  return ready[Math.floor(Math.random() * ready.length)].id;
 }
 </script>
 <template>
