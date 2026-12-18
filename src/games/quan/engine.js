@@ -1,0 +1,121 @@
+export const levels = [
+    "小庭 · 四格",
+    "曲水 · 五格",
+    "幽篁 · 六格",
+    "深林 · 七格",
+    "名园 · 八格",
+    "随机局",
+  ],
+  hint =
+    "点击石渠顺时针旋转 90°。引中央清泉通达所有莲池，且全庭渠口严丝合缝无外溢即成。";
+
+// Directions bitmask: N=1, E=2, S=4, W=8
+const steps = [
+  [0, -1, 1, 4],
+  [1, 0, 2, 8],
+  [0, 1, 4, 1],
+  [-1, 0, 8, 2],
+];
+
+function mulberry32(a) {
+  return function () {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function rotCW(mask, times = 1) {
+  let m = mask;
+  for (let k = 0; k < times; k++) m = ((m << 1) | (m >> 3)) & 15;
+  return m;
+}
+
+function buildTree(n, rng) {
+  const masks = Array(n * n).fill(0),
+    visited = Array(n * n).fill(false),
+    source = Math.floor(n / 2) * n + Math.floor(n / 2),
+    frontier = [source];
+  visited[source] = true;
+  while (frontier.length) {
+    const pickIdx =
+      rng() < 0.65 ? frontier.length - 1 : Math.floor(rng() * frontier.length);
+    const cur = frontier[pickIdx],
+      cx = cur % n,
+      cy = Math.floor(cur / n);
+    const neighbors = [];
+    for (const [dx, dy, bit, opp] of steps) {
+      const nx = cx + dx,
+        ny = cy + dy;
+      if (nx >= 0 && nx < n && ny >= 0 && ny < n && !visited[ny * n + nx])
+        neighbors.push([ny * n + nx, bit, opp]);
+    }
+    if (!neighbors.length) {
+      frontier.splice(pickIdx, 1);
+      continue;
+    }
+    const [next, bit, opp] = neighbors[Math.floor(rng() * neighbors.length)];
+    masks[cur] |= bit;
+    masks[next] |= opp;
+    visited[next] = true;
+    frontier.push(next);
+  }
+  return { masks, source };
+}
+
+export function flow(b) {
+  const { n, cells, source } = b,
+    wet = new Set([source]),
+    q = [source];
+  let leaks = 0;
+  for (const cur of q) {
+    const cx = cur % n,
+      cy = Math.floor(cur / n),
+      m = cells[cur];
+    for (const [dx, dy, bit, opp] of steps) {
+      if (!(m & bit)) continue;
+      const nx = cx + dx,
+        ny = cy + dy;
+      if (nx < 0 || nx >= n || ny < 0 || ny >= n) {
+        leaks++;
+        continue;
+      }
+      const ni = ny * n + nx;
+      if (!(cells[ni] & opp)) {
+        leaks++;
+        continue;
+      }
+      if (!wet.has(ni)) {
+        wet.add(ni);
+        q.push(ni);
+      }
+    }
+  }
+  return { wet, leaks };
+}
+
+export const win = (b) => {
+  const { wet, leaks } = flow(b);
+  return leaks === 0 && wet.size === b.n * b.n;
+};
+
+export function start(l = 0) {
+  const n = l < 5 ? l + 4 : 6,
+    rng = l < 5 ? mulberry32(202612 + l * 977) : Math.random,
+    { masks, source } = buildTree(n, rng);
+  const leaves = masks.map((m, i) => i !== source && [1, 2, 4, 8].includes(m));
+  const cells = masks.map((m) => {
+    if (m === 15) return 15;
+    const sym = m === 5 || m === 10 ? 2 : 4;
+    const turn = 1 + Math.floor(rng() * (sym - 1));
+    return rotCW(m, turn);
+  });
+  return { n, source, leaves, goal: masks, cells };
+}
+
+export function spin(b, i) {
+  const cells = b.cells.slice();
+  cells[i] = rotCW(cells[i], 1);
+  return { ...b, cells };
+}

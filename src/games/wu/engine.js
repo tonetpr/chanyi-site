@@ -1,4 +1,11 @@
-export const levels = ["初学", "手谈", "宗师"],
+export const levels = [
+    "初学",
+    "手谈",
+    "宗师",
+    "定式 · 浦月",
+    "残局 · 双三",
+    "残局 · 四三",
+  ],
   hint = "执黑先行，横、竖或斜线连成五子即胜。朱点标记白棋末手。",
   sound = "jade";
 const dirs = [
@@ -7,13 +14,29 @@ const dirs = [
   [1, 1],
   [1, -1],
 ];
-export const start = (l = 0) => ({
-  cells: Array(225).fill(0),
-  tier: l,
-  last: -1,
-  line: [],
-  result: "",
-});
+const presets = [
+  null,
+  null,
+  null,
+  { b: [112, 128], w: [97, 126], tier: 1 },
+  { b: [112, 98, 126, 128], w: [97, 111, 113, 142], tier: 2 },
+  { b: [112, 113, 114, 97, 127], w: [111, 115, 82, 141, 98], tier: 2 },
+];
+export function start(l = 0) {
+  const cells = Array(225).fill(0),
+    p = presets[l];
+  if (p) {
+    p.b.forEach((i) => (cells[i] = 1));
+    p.w.forEach((i) => (cells[i] = 2));
+  }
+  return {
+    cells,
+    tier: p ? p.tier : l,
+    last: p ? p.w.at(-1) : -1,
+    line: [],
+    result: "",
+  };
+}
 export const win = (b) => b.result === "黑胜";
 export const finished = (b) => !!b.result;
 export function fiveLine(c, i, v) {

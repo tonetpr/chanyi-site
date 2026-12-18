@@ -20,16 +20,17 @@ useHead(() => ({
       name: "description",
       content:
         route.meta.game?.desc ||
-        "静心把玩华容道、孔明棋、七巧板、水墨数织、枯山水推石、朝代 2048、汉兜与五子棋。无广告，免登录，支持离线。",
+        "静心把玩华容道、孔明棋、七巧板、水墨数织、九宫数独、黑白夹棋、马踏棋盘与巧算廿四等十六款传统单人益智雅戏。无广告，免登录，支持离线。",
     },
   ],
 }));
 onMounted(() => {
   init();
   if ("serviceWorker" in navigator) {
+    const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (!refreshing) {
+      if (hadController && !refreshing) {
         refreshing = true;
         location.reload();
       }

@@ -19,19 +19,22 @@ function tap(i) {
   <div class="tower">
     <button
       v-for="(p, i) in board"
+      :key="i"
       :aria-label="'柱' + (i + 1) + '，' + p.join(' ')"
       :class="{ chosen: selected === i }"
       @click="tap(i)"
     >
       <i
         v-for="n in p"
+        :key="n"
         :style="{
-          width: 28 + n * 9 + '%',
+          width: 24 + (n / (level + 3)) * 70 + '%',
+          height: Math.min(11, 82 / (level + 3)) + '%',
           filter:
             'hue-rotate(' +
             -n * 3 +
             'deg) brightness(' +
-            (1.3 - n * 0.07) +
+            (1.3 - n * 0.06) +
             ')',
         }"
       ></i>

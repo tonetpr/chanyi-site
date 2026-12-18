@@ -1,4 +1,15 @@
-export const levels = ["初照", "两仪", "四象", "归一", "随机局"],
+export const levels = [
+    "初照",
+    "两仪",
+    "三才",
+    "四象",
+    "五行",
+    "六合",
+    "七星",
+    "八卦",
+    "九宫",
+    "随机局",
+  ],
   hint = "点击翻转自身与上下左右四邻，使全盘变黑。",
   sound = "jade";
 export const win = (b) => b.every((v) => !v);
@@ -10,11 +21,20 @@ export const flip = (b, i) =>
       ? !v
       : v,
   );
-export function start(l) {
+const presets = [
+  [12],
+  [6, 18],
+  [2, 10, 14, 22],
+  [0, 4, 12, 20, 24],
+  [2, 7, 11, 12, 13, 17, 22],
+  [1, 3, 10, 14, 21, 23],
+  [0, 2, 4, 12, 20, 22, 24],
+  [1, 5, 7, 9, 15, 17, 19, 23],
+  [0, 2, 4, 10, 12, 14, 20, 22, 24],
+];
+export function start(l = 0) {
   const b = Array(25).fill(false);
-  const moves =
-    [[12], [1, 18, 20], [0, 4, 12, 20, 24], [2, 5, 8, 10, 16, 19, 23]][l] ??
-    [...b.keys()].filter(() => Math.random() < 0.5);
+  const moves = presets[l] ?? [...b.keys()].filter(() => Math.random() < 0.5);
   const result = moves.reduce(flip, b);
-  return win(result) ? flip(b, 0) : result;
+  return win(result) ? flip(b, 12) : result;
 }

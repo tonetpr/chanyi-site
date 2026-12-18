@@ -1,4 +1,11 @@
-export const levels = ["小试 · 至隋", "进阶 · 至宋", "长卷 · 至明"],
+export const levels = [
+    "启蒙 · 至汉",
+    "小试 · 至隋",
+    "盛世 · 至唐",
+    "进阶 · 至宋",
+    "长卷 · 至明",
+    "千秋 · 至清",
+  ],
   hint =
     "滑动棋盘、按方向键或点下方箭头。同代木牌相撞合为下一朝，修至目标朝代即通关。";
 export const names = [
@@ -14,10 +21,11 @@ export const names = [
   "宋",
   "元",
   "明",
+  "清",
 ];
 export const start = (l = 0) => ({
   cells: Array.from({ length: 16 }, (_, i) => (i === 5 || i === 10 ? 1 : 0)),
-  target: [7, 9, 11][l],
+  target: [5, 7, 8, 9, 11, 12][l],
   score: 0,
 });
 export const win = (b) => Math.max(...b.cells) >= b.target;
