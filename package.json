@@ -1,0 +1,30 @@
+{
+  "name": "chanyi-site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite-ssg build",
+    "dev": "vite"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "lucide-vue-next": "^1.0.0",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "unplugin-vue-markdown": "^32.1.1",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vite-ssg": "^29.1.0"
+  }
+}
