@@ -2,6 +2,7 @@ import vue from "@vitejs/plugin-vue";
 import md from "unplugin-vue-markdown/vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default {
+  base: "/",
   plugins: [
     vue({ include: [/\.vue$/, /\.md$/] }),
     md(),
