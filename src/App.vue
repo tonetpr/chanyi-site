@@ -24,7 +24,19 @@ useHead(() => ({
     },
   ],
 }));
-onMounted(init);
+onMounted(() => {
+  init();
+  if ("serviceWorker" in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!refreshing) {
+        refreshing = true;
+        location.reload();
+      }
+    });
+    navigator.serviceWorker.getRegistration().then((r) => r?.update());
+  }
+});
 async function load(e) {
   try {
     if (e.target.files.length && confirm("用备份覆盖本机记录和设置？"))

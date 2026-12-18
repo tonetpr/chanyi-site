@@ -6,7 +6,6 @@
   "scripts": {
     "test": "node --test",
     "build": "vite-ssg build",
-    "deploy:pages": "npm run build && node scripts/prepare-pages.js",
     "dev": "vite"
   },
   "keywords": [],
