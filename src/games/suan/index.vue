@@ -17,12 +17,13 @@ watch(board, () => {
   tip.value = "";
 });
 watchEffect(() => {
-  const b = board.value;
+  const b = board.value,
+    goal = b.target || 24;
   if (e.finished(b) && !e.win(b)) {
     const [n, d] = b.cards[0].val;
-    note.value = `得数 ${d === 1 ? n : n + "/" + d}（未合 24，请撤销或重置）`;
+    note.value = `得数 ${d === 1 ? n : n + "/" + d}（未合 ${goal}，请撤销或重置）`;
   } else {
-    note.value = tip.value || `余 ${b.cards.length} 牌`;
+    note.value = tip.value || `目标 ${goal} · 余 ${b.cards.length} 牌`;
   }
 });
 function tapCard(i) {
@@ -46,14 +47,20 @@ function tapOp(symbol) {
   op.value = op.value === symbol ? null : symbol;
 }
 function showHint() {
-  const ans = e.solve24(board.value.nums);
+  const ans = e.solve24(board.value.nums, board.value.target || 24);
   tip.value = ans ? "参考解法 · " + ans.slice(1, -1) : "";
 }
 </script>
 <template>
   <div class="suan">
     <div class="box">
-      <div class="cards" :data-count="board.cards.length">
+      <div
+        class="cards"
+        :class="{
+          wide: board.cards.length >= 5,
+          one: board.cards.length === 1,
+        }"
+      >
         <button
           v-for="(c, i) in board.cards"
           :key="i"
@@ -84,7 +91,7 @@ function showHint() {
 </template>
 <style scoped>
 .suan {
-  width: min(90vw, 400px);
+  width: min(90vw, 416px);
 }
 .box {
   padding: 18px;
@@ -105,15 +112,18 @@ function showHint() {
 .cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px;
+  gap: 12px;
   min-height: 230px;
 }
-.cards[data-count="1"] {
+.cards.wide {
+  grid-template-columns: repeat(3, 1fr);
+}
+.cards.one {
   grid-template-columns: 1fr;
 }
 .plaque {
   border-radius: 12px;
-  padding: 14px 8px;
+  padding: 12px 6px;
   background: linear-gradient(135deg, #fbe5b9, #dfa965);
   box-shadow:
     inset 1px 2px 3px #fff9,
@@ -130,11 +140,14 @@ function showHint() {
   background: linear-gradient(135deg, #f3d08b, #cf8c42);
 }
 .plaque span {
-  font: bold clamp(34px, 9vw, 48px) / 1.05 var(--brush);
+  font: bold clamp(30px, 8vw, 44px) / 1.05 var(--brush);
+}
+.cards.wide .plaque span {
+  font-size: clamp(24px, 6.5vw, 34px);
 }
 .plaque small {
   font:
-    14px/1.2 Georgia,
+    13px/1.2 Georgia,
     serif;
   opacity: 0.78;
 }

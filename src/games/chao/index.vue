@@ -17,6 +17,8 @@ const palette = [
   "linear-gradient(135deg,#7d4727,#4c2612)",
   "linear-gradient(135deg,#526556,#2b3d31)",
   "linear-gradient(135deg,#d4a438,#8f6214)",
+  "linear-gradient(135deg,#7b335c,#451731)",
+  "linear-gradient(135deg,#d95238,#841c10)",
 ];
 watchEffect(() => {
   const b = board.value;
@@ -28,13 +30,16 @@ watchEffect(() => {
 </script>
 <template>
   <Directions @go="(x, y) => move(e.swipe(board, x, y))">
-    <div class="dyn">
+    <div
+      class="dyn"
+      :style="{ gridTemplateColumns: `repeat(${board.n || 4}, 1fr)` }"
+    >
       <div
         v-for="(v, idx) in board.cells"
         :key="idx"
         class="tile"
-        :class="{ filled: v > 0, light: v >= 5 }"
-        :style="v ? { background: palette[v] || palette[11] } : {}"
+        :class="{ filled: v > 0, light: v >= 5, compact: board.n === 5 }"
+        :style="v ? { background: palette[v] || palette[13] } : {}"
       >
         <template v-if="v">
           <span>{{ e.names[v] }}</span>
@@ -47,11 +52,10 @@ watchEffect(() => {
 <style scoped>
 .dyn {
   display: grid;
-  width: min(88vw, 384px);
+  width: min(88vw, 396px);
   aspect-ratio: 1;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 12px;
-  gap: 8px;
+  padding: 11px;
+  gap: 7px;
   background:
     repeating-linear-gradient(
       4deg,
@@ -87,11 +91,14 @@ watchEffect(() => {
   color: #fff6e3;
 }
 .tile span {
-  font: bold clamp(24px, 6.8vw, 35px) / 1.05 var(--brush);
+  font: bold clamp(22px, 6.2vw, 34px) / 1.05 var(--brush);
+}
+.tile.compact span {
+  font-size: clamp(19px, 5vw, 27px);
 }
 .tile small {
   font:
-    12px / 1.1 Georgia,
+    11px / 1.1 Georgia,
     serif;
   opacity: 0.78;
   margin-top: 2px;

@@ -1,15 +1,25 @@
-export const levels = [
-    "小庭 · 四格",
-    "曲水 · 五格",
-    "幽篁 · 六格",
-    "深林 · 七格",
-    "名园 · 八格",
-    "随机局",
-  ],
-  hint =
-    "点击石渠顺时针旋转 90°。引中央清泉通达所有莲池，且全庭渠口严丝合缝无外溢即成。";
+const specs = [
+  ["小庭初引 · 4×4", 4, 202612],
+  ["方池映竹 · 4×4", 4, 203919],
+  ["曲水流觞 · 5×5", 5, 203589],
+  ["苔阶细泉 · 5×5", 5, 205117],
+  ["幽篁听水 · 6×6", 6, 204566],
+  ["松涧回澜 · 6×6", 6, 207331],
+  ["深林漱玉 · 7×7", 7, 205543],
+  ["石梁分流 · 7×7", 7, 208991],
+  ["名园九曲 · 8×8", 8, 206520],
+  ["翠微百脉 · 8×8", 8, 211037],
+  ["烟波水榭 · 9×9", 9, 213553],
+  ["阆苑清渠 · 9×9", 9, 217889],
+  ["百格水庭 · 10×10", 10, 221101],
+  ["千脉归莲 · 10×10", 10, 225779],
+  ["万壑流芳 · 10×10", 10, 229993],
+];
 
-// Directions bitmask: N=1, E=2, S=4, W=8
+export const levels = [...specs.map((s) => s[0]), "随机局"],
+  hint =
+    "点击石渠顺时针旋转 90°。引中央清泉通达所有莲池，高阶设九乘九与十乘十百格水庭。";
+
 const steps = [
   [0, -1, 1, 4],
   [1, 0, 2, 8],
@@ -101,8 +111,9 @@ export const win = (b) => {
 };
 
 export function start(l = 0) {
-  const n = l < 5 ? l + 4 : 6,
-    rng = l < 5 ? mulberry32(202612 + l * 977) : Math.random,
+  const isPreset = l < specs.length,
+    n = isPreset ? specs[l][1] : 8,
+    rng = isPreset ? mulberry32(specs[l][2]) : Math.random,
     { masks, source } = buildTree(n, rng);
   const leaves = masks.map((m, i) => i !== source && [1, 2, 4, 8].includes(m));
   const cells = masks.map((m) => {

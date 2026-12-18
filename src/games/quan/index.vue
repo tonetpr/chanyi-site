@@ -154,10 +154,10 @@ watchEffect(() => {
 .garden {
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
-  width: min(90vw, 420px);
+  width: min(92vw, 440px);
   aspect-ratio: 1;
-  padding: 12px;
-  gap: 6px;
+  padding: 10px;
+  gap: clamp(3px, 0.9vw, 6px);
   background: linear-gradient(125deg, #7d522f, #5d3a1d);
   border-radius: 13px;
   box-shadow:

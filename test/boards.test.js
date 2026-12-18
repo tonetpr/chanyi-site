@@ -18,18 +18,20 @@ import * as quan from "../src/games/quan/engine.js";
 import * as jieqi from "../src/games/jieqi/engine.js";
 
 test("peg levels", () => {
-  const b0 = k.start(0);
-  assert.equal(k.count(b0), 32);
-  assert.equal(k.count(k.jump(b0, 10, 24)), 31);
-  assert.equal(k.jump(b0, 9, 24), undefined);
-  for (let l = 1; l < k.levels.length; l++) {
+  assert.equal(k.levels.length, 12);
+  const full = k.start(11);
+  assert.equal(k.count(full), 32);
+  assert.equal(k.count(k.jump(full, 10, 24)), 31);
+  assert.equal(k.jump(full, 9, 24), undefined);
+  for (let l = 0; l < k.levels.length; l++) {
     const b = k.start(l);
     assert.ok(k.count(b) >= 6);
     assert.ok(b.some((_, i) => k.targets(b, i).length > 0));
   }
 });
 
-test("tower", () => {
+test("tower 3 to 12 layers", () => {
+  assert.equal(f.levels.length, 10);
   for (let l = 0; l < f.levels.length; l++) {
     let b = f.start(l);
     function solve(n, a, c, t) {
@@ -44,15 +46,16 @@ test("tower", () => {
   }
 });
 
-test("flip solvability", () => {
-  for (let i = 0; i < 30; i++) {
-    let b = y.start(Math.min(y.levels.length - 1, i));
+test("flip solvability 5x5 to 7x7", () => {
+  for (let l = 0; l < y.levels.length; l++) {
+    const b = y.start(l),
+      n = Math.round(Math.sqrt(b.length));
     assert.ok(!y.win(b));
     assert.ok(
-      Array.from({ length: 32 }, (_, mask) => {
+      Array.from({ length: 1 << n }, (_, mask) => {
         let a = b;
-        for (let j = 0; j < 25; j++)
-          if (j < 5 ? mask & (1 << j) : a[j - 5]) a = y.flip(a, j);
+        for (let j = 0; j < n * n; j++)
+          if (j < n ? mask & (1 << j) : a[j - n]) a = y.flip(a, j);
         return y.win(a);
       }).some(Boolean),
     );
@@ -61,20 +64,30 @@ test("flip solvability", () => {
 
 h.levels.forEach((name, l) =>
   test("huarongdao: " + name, () => {
-    const q = [h.start(l)],
-      seen = new Set();
-    for (const b of q) {
+    const s0 = h.start(l),
+      keyOf = (b) =>
+        [
+          ...b.slice(0, 2),
+          ...b.slice(2, 6).sort((a, c) => a - c),
+          ...b.slice(6).sort((a, c) => a - c),
+        ].join(","),
+      q = [s0],
+      seen = new Set([keyOf(s0)]);
+    let head = 0;
+    while (head < q.length) {
+      const b = q[head++];
       if (h.win(b)) return;
-      const key = [
-        ...b.slice(0, 2),
-        ...b.slice(2, 6).sort(),
-        ...b.slice(6).sort(),
-      ].join();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      b.forEach((_, i) => h.options(b, i).forEach((o) => q.push(o.next)));
+      for (let i = 0; i < 10; i++) {
+        for (const o of h.options(b, i)) {
+          const k = keyOf(o.next);
+          if (!seen.has(k)) {
+            seen.add(k);
+            q.push(o.next);
+          }
+        }
+      }
     }
-    assert.fail("no solution");
+    assert.fail("no solution for " + name);
   }),
 );
 
@@ -99,7 +112,8 @@ q.levels.forEach((name, l) =>
   }),
 );
 
-test("shu nonogram", () => {
+test("shu nonogram 20 levels", () => {
+  assert.equal(shu.levels.length, 20);
   shu.levels.forEach((_, l) => {
     let b = shu.start(l);
     assert.ok(!shu.win(b));
@@ -114,48 +128,60 @@ test("shu nonogram", () => {
 
 shi.levels.forEach((name, l) =>
   test("shi: " + name, () => {
-    const q = [shi.start(l)],
-      seen = new Set();
-    for (const b of q) {
-      if (shi.win(b)) return;
-      const key =
+    const s0 = shi.start(l),
+      keyOf = (b) =>
         b.man +
         ":" +
         b.rocks
           .slice()
           .sort((a, c) => a - c)
-          .join(",");
-      if (seen.has(key)) continue;
-      seen.add(key);
+          .join(","),
+      q = [s0],
+      seen = new Set([keyOf(s0)]);
+    let head = 0;
+    while (head < q.length) {
+      const b = q[head++];
+      if (shi.win(b)) return;
       for (const d of [1, -1, b.w, -b.w]) {
         const next = shi.push(b, d);
-        if (next) q.push(next);
+        if (!next) continue;
+        const k = keyOf(next);
+        if (!seen.has(k)) {
+          seen.add(k);
+          q.push(next);
+        }
       }
     }
     assert.fail("no solution for " + name);
   }),
 );
 
-test("chao 2048", () => {
-  assert.equal(chao.levels.length, 6);
-  const b = {
+test("chao 2048 4x4 and 5x5", () => {
+  assert.equal(chao.levels.length, 10);
+  const b4 = {
+    n: 4,
     cells: [1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 0, 0],
     target: 7,
     score: 0,
   };
-  const s = chao.slide(b, -1, 0);
-  assert.deepEqual(s.cells.slice(0, 4), [2, 2, 0, 0]);
-  assert.equal(s.cells[12], 7);
-  assert.ok(chao.win(s));
+  const s4 = chao.slide(b4, -1, 0);
+  assert.deepEqual(s4.cells.slice(0, 4), [2, 2, 0, 0]);
+  assert.equal(s4.cells[12], 7);
+  assert.ok(chao.win(s4));
+  const b5 = chao.start(9);
+  assert.equal(b5.n, 5);
+  assert.equal(b5.cells.length, 25);
+  assert.ok(chao.swipe(b5, 1, 0));
 });
 
-test("han idiom wordle", () => {
-  assert.equal(han.riddles.length, 24);
+test("han idiom wordle 48 riddles", () => {
+  assert.equal(han.riddles.length, 48);
   assert.deepEqual(han.mark("画龙点睛", "画龙点睛"), [2, 2, 2, 2]);
   assert.deepEqual(han.mark("画龙点睛", "点石成金"), [1, 0, 0, 0]);
   assert.deepEqual(han.mark("栩栩如生", "栩如栩栩"), [2, 1, 1, 0]);
-  han.riddles.forEach(([ans, , pool], l) => {
-    assert.equal(pool.length, 20);
+  han.riddles.forEach(([ans, , pool, tries], l) => {
+    assert.equal(pool.length, l < 24 ? 20 : 25);
+    assert.equal(tries, l < 24 ? 6 : 8);
     assert.ok([...ans].every((c) => pool.includes(c)));
     const b = han.guess(han.start(l), ans);
     assert.ok(han.win(b));
@@ -163,7 +189,8 @@ test("han idiom wordle", () => {
   });
 });
 
-test("wu gomoku", () => {
+test("wu gomoku 15 levels", () => {
+  assert.equal(wu.levels.length, 15);
   wu.levels.forEach((_, l) => {
     const b = wu.start(l);
     assert.equal(b.cells.length, 225);
@@ -174,7 +201,8 @@ test("wu gomoku", () => {
   assert.equal(b.cells.filter((v) => v === 2).length, 1);
 });
 
-test("heibai reversi", () => {
+test("heibai reversi 8x8 and 10x10", () => {
+  assert.equal(heibai.levels.length, 14);
   heibai.levels.forEach((_, l) => {
     const b = heibai.start(l);
     const moves = heibai.legalMoves(b.cells, 1);
@@ -203,7 +231,8 @@ ma.levels.forEach((name, l) =>
   }),
 );
 
-test("jiu sudoku", () => {
+test("jiu sudoku 19 levels", () => {
+  assert.equal(jiu.levels.length, 19);
   jiu.levels.forEach((_, l) => {
     const b = jiu.start(l);
     assert.equal(jiu.conflicts(b).size, 0, `level ${l} initial conflict-free`);
@@ -211,19 +240,23 @@ test("jiu sudoku", () => {
   });
 });
 
-test("suan 24-point", () => {
-  suan.hands.forEach((hand, i) => {
-    assert.ok(suan.solve24(hand), `hand ${i} (${hand}) solvable`);
+test("suan 36 stages 4-to-6 cards", () => {
+  assert.equal(suan.stages.length, 36);
+  suan.stages.forEach(([hand, target], i) => {
+    assert.ok(
+      suan.solve24(hand, target),
+      `stage ${i + 1} (${hand} -> ${target}) solvable`,
+    );
   });
-  // Verify fractional classic 3, 3, 8, 8: 8 / (3 - 8/3) = 24
-  let b = suan.start(14); // [3, 3, 8, 8]
-  b = suan.combine(b, 2, "÷", 0); // cards: [8/3, 3, 8]
-  b = suan.combine(b, 1, "-", 0); // cards: [1/3, 8]
-  b = suan.combine(b, 1, "÷", 0); // cards: [24]
+  let b = suan.start(20); // [3, 3, 8, 8]
+  b = suan.combine(b, 2, "÷", 0);
+  b = suan.combine(b, 1, "-", 0);
+  b = suan.combine(b, 1, "÷", 0);
   assert.ok(suan.win(b));
 });
 
-test("quan bamboo spring", () => {
+test("quan bamboo spring 16 levels up to 10x10", () => {
+  assert.equal(quan.levels.length, 16);
   quan.levels.forEach((_, l) => {
     const b = quan.start(l);
     assert.ok(!quan.win(b));
@@ -231,7 +264,8 @@ test("quan bamboo spring", () => {
   });
 });
 
-test("jieqi solar terms", () => {
+test("jieqi solar terms 12 levels up to 48 seals", () => {
+  assert.equal(jieqi.levels.length, 12);
   jieqi.levels.forEach((_, l) => {
     let b = jieqi.start(l);
     assert.ok(!jieqi.win(b));

@@ -34,7 +34,11 @@ function tap(i) {
 }
 </script>
 <template>
-  <div class="seals" :style="{ '--cols': board.cols }">
+  <div
+    class="seals"
+    :class="{ dense: board.cards.length >= 30 }"
+    :style="{ '--cols': board.cols }"
+  >
     <button
       v-for="(t, i) in board.cards"
       :key="i"
@@ -54,15 +58,23 @@ function tap(i) {
 .seals {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
-  width: min(92vw, 420px);
-  padding: 14px;
-  gap: 10px;
+  width: min(92vw, 430px);
+  padding: 13px;
+  gap: 9px;
   background: linear-gradient(135deg, #744521, #553015);
   border-radius: 13px;
   box-shadow:
     inset 0 0 0 4px #4a2810,
     0 6px 0 #3a1f0b,
     0 16px 24px #32170133;
+}
+.seals.dense {
+  gap: 6px;
+  padding: 10px;
+}
+.seals.dense span {
+  font-size: clamp(13px, 3.3vw, 18px);
+  letter-spacing: 1px;
 }
 button {
   aspect-ratio: 1;

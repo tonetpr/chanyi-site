@@ -1,38 +1,62 @@
 export const levels = [
-    "六宫 · 初试",
-    "六宫 · 进阶",
-    "九宫 · 初阶",
-    "九宫 · 中阶",
-    "九宫 · 高阶",
-    "九宫 · 宗师",
+    "六宫 · 初试一",
+    "六宫 · 初试二",
+    "六宫 · 进阶一",
+    "六宫 · 进阶二",
+    "九宫 · 初阶一",
+    "九宫 · 初阶二",
+    "九宫 · 初阶三",
+    "九宫 · 初阶四",
+    "九宫 · 中阶一",
+    "九宫 · 中阶二",
+    "九宫 · 中阶三",
+    "九宫 · 中阶四",
+    "九宫 · 高阶一",
+    "九宫 · 高阶二",
+    "九宫 · 高阶三",
+    "九宫 · 宗师一",
+    "九宫 · 宗师二",
+    "九宫 · 宗师三",
     "随机局",
   ],
   hint =
-    "点选空格后填入数字（亦可用键盘数字键），使每行、每列及每一宫内的数字均不重复。支持小注草稿与汉字切换。";
+    "点选空格后填入数字（亦可用键盘数字键），使每行、每列及每一宫内的数字均不重复。高阶与宗师局需填五十余格。";
 
 const puzzles6 = [
   "100406056020040601500030030502604003",
   "020500500023003400041200260004004050",
+  "003010410002050400002060500023040100",
+  "600200020051050100006020340010001004",
 ];
-const puzzles9 = [
+
+const classic9 = [
   "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
   "009748000700000000020109000007000240064010590098000300000803020000000006000275900",
   "800000000003600000070090200050007000000045700000100030001000068008500010090000400",
   "000006000059000008200008000045000000003000000006003054000325006000000000000000000",
 ];
-// Valid base solved 9x9 + mask for infinite solvable random games
+
 const baseSolved =
   "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
 
-function permuteRandom9() {
+function mulberry32(a) {
+  return function () {
+    let t = (a += 0x6d2b79f5);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function make9(rng, blanks) {
   const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   for (let i = 8; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     [digits[i], digits[j]] = [digits[j], digits[i]];
   }
   const shuffle3 = () =>
     [0, 1, 2]
-      .map((v) => [v, Math.random()])
+      .map((v) => [v, rng()])
       .sort((a, b) => a[1] - b[1])
       .map((a) => a[0]);
   const rows = shuffle3().flatMap((band) =>
@@ -46,17 +70,34 @@ function permuteRandom9() {
     for (let c = 0; c < 9; c++)
       full[r * 9 + c] = digits[Number(baseSolved[rows[r] * 9 + cols[c]]) - 1];
   const idxs = [...Array(81).keys()]
-    .map((v) => [v, Math.random()])
+    .map((v) => [v, rng()])
     .sort((a, b) => a[1] - b[1])
     .map((a) => a[0]);
   const cells = full.slice();
-  for (const k of idxs.slice(0, 45)) cells[k] = 0;
+  for (const k of idxs.slice(0, blanks)) cells[k] = 0;
   return cells;
 }
 
+const specs9 = [
+  [0, classic9[0]],
+  [0, make9(mulberry32(101), 38)],
+  [0, make9(mulberry32(202), 40)],
+  [0, make9(mulberry32(303), 42)],
+  [0, classic9[1]],
+  [0, make9(mulberry32(404), 46)],
+  [0, make9(mulberry32(505), 48)],
+  [0, make9(mulberry32(606), 50)],
+  [0, make9(mulberry32(707), 53)],
+  [0, make9(mulberry32(808), 54)],
+  [0, make9(mulberry32(909), 55)],
+  [0, classic9[2]],
+  [0, classic9[3]],
+  [0, make9(mulberry32(1111), 58)],
+];
+
 export function start(l = 0) {
   let raw, n, bw, bh;
-  if (l < 2) {
+  if (l < 4) {
     n = 6;
     bw = 3;
     bh = 2;
@@ -65,7 +106,12 @@ export function start(l = 0) {
     n = 9;
     bw = 3;
     bh = 3;
-    raw = l < 6 ? [...puzzles9[l - 2]].map(Number) : permuteRandom9();
+    if (l - 4 < specs9.length) {
+      const src = specs9[l - 4][1];
+      raw = typeof src === "string" ? [...src].map(Number) : src.slice();
+    } else {
+      raw = make9(Math.random, 48);
+    }
   }
   return {
     n,

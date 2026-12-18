@@ -13,15 +13,18 @@ watchEffect(() => {
 });
 </script>
 <template>
-  <div class="othello">
+  <div
+    class="othello"
+    :style="{ gridTemplateColumns: `repeat(${board.n || 8}, 1fr)` }"
+  >
     <button
       v-for="(v, i) in board.cells"
       :key="i"
       :aria-label="
-        (i % 8) +
+        (i % (board.n || 8)) +
         1 +
         '列' +
-        (Math.floor(i / 8) + 1) +
+        (Math.floor(i / (board.n || 8)) + 1) +
         '行' +
         (['空', '黑', '白'][v] + (legals.includes(i) ? '可落子' : ''))
       "

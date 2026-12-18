@@ -1,13 +1,3 @@
-export const levels = [
-    "四时 · 十二印",
-    "八节 · 十六印",
-    "芳辰 · 二十印",
-    "岁华 · 廿四印",
-    "随机局",
-  ],
-  hint =
-    "每次翻开两枚木印，节气相同则成双留存，不同则于下次点选时覆回。全盘成双即通关。";
-
 export const terms = [
   "立春",
   "雨水",
@@ -35,6 +25,34 @@ export const terms = [
   "大寒",
 ];
 
+const specs = [
+  ["孟春 · 八印", 4, [0, 1, 2, 3], 101],
+  ["四时 · 十二印", 4, [3, 4, 9, 14, 15, 21], 202],
+  ["春令 · 十二印", 4, [0, 1, 2, 3, 4, 5], 303],
+  ["夏令 · 十二印", 4, [6, 7, 8, 9, 10, 11], 404],
+  ["八节 · 十六印", 4, [0, 3, 6, 9, 12, 15, 18, 21], 505],
+  ["秋冬 · 十六印", 4, [12, 14, 15, 17, 18, 20, 21, 23], 606],
+  ["芳辰 · 二十印", 5, [0, 2, 3, 4, 6, 9, 12, 14, 15, 21], 707],
+  ["岁华 · 廿四印", 6, [0, 1, 3, 4, 6, 9, 12, 14, 15, 17, 18, 21], 808],
+  [
+    "风物 · 三十印",
+    6,
+    [0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 14, 15, 17, 18, 21],
+    909,
+  ],
+  [
+    "流年 · 卅六印",
+    6,
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 14, 15, 16, 17, 18, 20, 21],
+    1010,
+  ],
+  ["廿四节气全集 · 四十八印", 6, [...Array(24).keys()], 2026],
+];
+
+export const levels = [...specs.map((s) => s[0]), "随机局"],
+  hint =
+    "每次翻开两枚木印，节气相同则成双留存。终卷收录完整二十四节气共四十八枚木印。";
+
 function seededOrder(n, seed) {
   let s = seed;
   const rng = () => {
@@ -47,25 +65,19 @@ function seededOrder(n, seed) {
 }
 
 export function start(l = 0) {
-  const configs = [
-    [4, 6, [3, 4, 9, 14, 15, 21]],
-    [4, 8, [0, 3, 6, 9, 12, 15, 18, 21]],
-    [5, 10, [0, 2, 3, 4, 6, 9, 12, 14, 15, 21]],
-    [6, 12, [0, 1, 3, 4, 6, 9, 12, 14, 15, 17, 18, 21]],
-  ];
-  let cols, picked, order;
-  if (l < 4) {
-    const [c, pairs, idxs] = configs[l];
+  let cols, order;
+  if (l < specs.length) {
+    const [, c, idxs, seed] = specs[l];
     cols = c;
-    picked = idxs.map((k) => terms[k]);
-    const deck = [...picked, ...picked];
-    order = seededOrder(deck.length, 202600 + l * 131).map((k) => deck[k]);
+    const picked = idxs.map((k) => terms[k]),
+      deck = [...picked, ...picked];
+    order = seededOrder(deck.length, 202600 + seed).map((k) => deck[k]);
   } else {
-    cols = 4;
+    cols = 6;
     const pool = terms
       .map((t) => [t, Math.random()])
       .sort((a, b) => a[1] - b[1])
-      .slice(0, 8)
+      .slice(0, 12)
       .map((a) => a[0]);
     order = [...pool, ...pool]
       .map((t) => [t, Math.random()])

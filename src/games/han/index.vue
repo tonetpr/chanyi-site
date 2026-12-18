@@ -17,7 +17,7 @@ watchEffect(() => {
   note.value =
     e.finished(b) && !e.win(b)
       ? "谜底 · " + e.riddles[b.l][0] + "（可撤销续猜或重置）"
-      : `剩余 ${6 - b.words.length} 次试猜`;
+      : `剩余 ${(b.maxTries || 6) - b.words.length} 次试猜`;
 });
 function addChar(c) {
   if (e.finished(board.value)) return;
@@ -43,7 +43,7 @@ function submit() {
   <div class="idiom">
     <p class="clue">「{{ riddle[1] }}」</p>
     <div class="grid">
-      <div v-for="i in 6" :key="i" class="word">
+      <div v-for="i in board.maxTries || 6" :key="i" class="word">
         <template v-if="board.words[i - 1]">
           <b
             v-for="j in 4"
