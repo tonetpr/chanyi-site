@@ -1,11 +1,41 @@
 <script setup>
-import { onMounted } from "vue";
-import { BookOpen, Volume2, VolumeX, Moon, Sun } from "lucide-vue-next";
+import { computed, onMounted } from "vue";
+import {
+  Compass,
+  BookOpen,
+  Award,
+  Info,
+  Shuffle,
+  Volume2,
+  VolumeX,
+  Moon,
+  Sun,
+  Download,
+  Upload,
+  ArrowUp,
+} from "lucide-vue-next";
 import { useHead } from "@unhead/vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
+import { ready } from "./data/games";
 import { prefs, init, backup, restore } from "./core/storage";
 import { play } from "./core/audio";
-const route = useRoute();
+
+const route = useRoute(),
+  router = useRouter();
+const clearedCount = computed(() => Object.keys(prefs.records).length);
+
+function randomGame() {
+  const pool = ready.filter((g) => g.id !== route.meta.game?.id);
+  const pick = (pool.length ? pool : ready)[
+    Math.floor(Math.random() * (pool.length || ready.length))
+  ];
+  router.push("/games/" + pick.id);
+}
+
+function toTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 useHead(() => ({
   title:
     (route.meta.game
@@ -14,16 +44,21 @@ useHead(() => ({
         : route.meta.game.name
       : route.path === "/"
         ? "传统单人益智游艺馆"
-        : "典籍攻略") + " · 禅弈",
+        : route.path === "/records"
+          ? "弈谱成就"
+          : route.path === "/about"
+            ? "馆藏志"
+            : "典籍攻略") + " · 禅弈",
   meta: [
     {
       name: "description",
       content:
         route.meta.game?.desc ||
-        "静心把玩华容道、孔明棋、七巧板、水墨数织、九宫数独、黑白夹棋、马踏棋盘与巧算廿四等十六款传统单人益智雅戏。无广告，免登录，支持离线。",
+        "静心把玩华容道、孔明棋、象棋残局、七巧板、水墨数织、九宫数独与五子棋等二十款传统单人益智雅戏。无广告，免登录，支持离线。",
     },
   ],
 }));
+
 onMounted(() => {
   init();
   if ("serviceWorker" in navigator) {
@@ -38,6 +73,7 @@ onMounted(() => {
     navigator.serviceWorker.getRegistration().then((r) => r?.update());
   }
 });
+
 async function load(e) {
   try {
     if (e.target.files.length && confirm("用备份覆盖本机记录和设置？"))
@@ -51,32 +87,90 @@ async function load(e) {
 <template>
   <header>
     <nav class="wrap">
-      <RouterLink class="brand" to="/"
-        ><img src="/192.png" width="35" />禅弈</RouterLink
-      ><RouterLink to="/posts"><BookOpen />典籍攻略</RouterLink
-      ><span class="sep"></span
-      ><button
-        :title="prefs.sound ? '关闭音效' : '开启音效'"
-        @click="
-          prefs.sound = !prefs.sound;
-          play();
-        "
-      >
-        <Volume2 v-if="prefs.sound" /><VolumeX v-else /></button
-      ><button
-        :title="prefs.night ? '宣纸' : '夜墨'"
-        @click="prefs.night = !prefs.night"
-      >
-        <Sun v-if="prefs.night" /><Moon v-else />
-      </button>
+      <RouterLink class="brand" to="/">
+        <img src="/192.png" width="34" height="34" alt="" />
+        <span>禅弈</span>
+        <small class="sub">传统游艺馆</small>
+      </RouterLink>
+      <div class="nav-links">
+        <RouterLink to="/" :class="{ cur: route.path === '/' }">
+          <Compass /><b>游艺馆</b>
+        </RouterLink>
+        <RouterLink
+          to="/posts"
+          :class="{ cur: route.path.startsWith('/posts') }"
+        >
+          <BookOpen /><b>典籍<span>攻略</span></b>
+        </RouterLink>
+        <RouterLink to="/records" :class="{ cur: route.path === '/records' }">
+          <Award /><b>弈谱<span>成就</span></b>
+          <em v-if="clearedCount" class="badge">{{ clearedCount }}</em>
+        </RouterLink>
+        <RouterLink
+          to="/about"
+          class="hide-sm"
+          :class="{ cur: route.path === '/about' }"
+        >
+          <Info /><b>馆藏志</b>
+        </RouterLink>
+        <button class="rand-btn" title="随机进入一款雅戏" @click="randomGame">
+          <Shuffle /><b>随缘</b>
+        </button>
+      </div>
+      <span class="sep"></span>
+      <div class="nav-tools">
+        <button
+          :title="prefs.sound ? '关闭音效' : '开启音效'"
+          :aria-label="prefs.sound ? '关闭音效' : '开启音效'"
+          @click="
+            prefs.sound = !prefs.sound;
+            play();
+          "
+        >
+          <Volume2 v-if="prefs.sound" /><VolumeX v-else />
+        </button>
+        <button
+          :title="prefs.night ? '切换宣纸日间模式' : '切换夜墨护眼模式'"
+          :aria-label="prefs.night ? '宣纸' : '夜墨'"
+          @click="prefs.night = !prefs.night"
+        >
+          <Sun v-if="prefs.night" /><Moon v-else />
+        </button>
+      </div>
     </nav>
   </header>
   <RouterView :key="route.path" />
-  <footer class="wrap">
-    <a href="https://dosbat.com">dosbat.com</a
-    ><a href="https://gx.dosbat.com">gx.dosbat.com</a
-    ><button @click="backup">导出记录</button
-    ><button @click="$refs.file.click()">导入备份</button
-    ><input ref="file" hidden type="file" accept=".json" @change="load" />
+  <footer class="site-footer">
+    <div class="wrap foot-grid">
+      <div class="foot-brand">
+        <div class="foot-title">
+          <img src="/192.png" width="26" height="26" alt="" />禅弈 ·
+          传统单人益智游艺馆
+        </div>
+        <p>
+          收录 {{ ready.length }} 款经典棋弈与巧思雅戏 · 无广告 · 免登录 ·
+          支持离线把玩
+        </p>
+      </div>
+      <div class="foot-nav">
+        <RouterLink to="/">游艺馆</RouterLink>
+        <RouterLink to="/posts">典籍攻略</RouterLink>
+        <RouterLink to="/records">弈谱成就</RouterLink>
+        <RouterLink to="/about">馆藏志</RouterLink>
+        <span class="dot">·</span>
+        <a href="https://dosbat.com" target="_blank" rel="noopener"
+          >dosbat.com</a
+        >
+        <a href="https://gx.dosbat.com" target="_blank" rel="noopener"
+          >gx.dosbat.com</a
+        >
+      </div>
+      <div class="foot-actions">
+        <button @click="backup"><Download />导出记录</button>
+        <button @click="$refs.file.click()"><Upload />导入备份</button>
+        <button title="回到顶部" @click="toTop"><ArrowUp />回顶部</button>
+        <input ref="file" hidden type="file" accept=".json" @change="load" />
+      </div>
+    </div>
   </footer>
 </template>

@@ -26,6 +26,8 @@ function page(game, view, article, board) {
 const routes = [
   { path: "/", component: Home },
   { path: "/posts", component: () => import("./views/PostDetail.vue") },
+  { path: "/records", component: () => import("./views/Records.vue") },
+  { path: "/about", component: () => import("./views/About.vue") },
   ...ready.flatMap((game) => {
     const id = game.id;
     return [

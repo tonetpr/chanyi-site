@@ -38,13 +38,19 @@ watchEffect(() => {
         v-for="(v, idx) in board.cells"
         :key="idx"
         class="tile"
-        :class="{ filled: v > 0, light: v >= 5, compact: board.n === 5 }"
-        :style="v ? { background: palette[v] || palette[13] } : {}"
+        :class="{
+          filled: v > 0,
+          light: v >= 5,
+          rock: v === -1,
+          compact: board.n === 5,
+        }"
+        :style="v > 0 ? { background: palette[v] || palette[13] } : {}"
       >
-        <template v-if="v">
+        <template v-if="v > 0">
           <span>{{ e.names[v] }}</span>
           <small>{{ 2 ** v }}</small>
         </template>
+        <span v-else-if="v === -1" class="stone-char">山</span>
       </div>
     </div>
   </Directions>
@@ -89,6 +95,16 @@ watchEffect(() => {
 }
 .tile.light {
   color: #fff6e3;
+}
+.tile.rock {
+  background: radial-gradient(circle at 32% 25%, #7c7a72, #3c3b37 78%);
+  color: #ddd5c4;
+  box-shadow:
+    inset 1px 1px 2px #fff4,
+    0 2px 4px #1f110588;
+}
+.stone-char {
+  opacity: 0.85;
 }
 .tile span {
   font: bold clamp(22px, 6.2vw, 34px) / 1.05 var(--brush);

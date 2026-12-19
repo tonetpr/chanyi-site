@@ -9,9 +9,14 @@ export const levels = [
     "千秋 · 至清 (4096)",
     "九州五路 · 至清 (4096)",
     "九州五路 · 万世 (8192)",
+    "关隘单山 · 至隋 (128)",
+    "关隘单山 · 至宋 (512)",
+    "关隘单山 · 至明 (2048)",
+    "五路双阙 · 至宋 (512)",
+    "五路双阙 · 至明 (2048)",
   ],
   hint =
-    "滑动棋盘、按方向键或点下方箭头。同代木牌相撞合为下一朝，后两关设五乘五九州广盘。";
+    "滑动棋盘、按方向键或点下方箭头。同代木牌相撞合为下一朝；关隘局盘中立有不动磐石「山」。";
 export const names = [
   "",
   "夏",
@@ -28,30 +33,32 @@ export const names = [
   "清",
   "华",
 ];
+// [gridSize, targetRank, rockPositions]
 const configs = [
-  [4, 5],
-  [4, 6],
-  [4, 7],
-  [4, 8],
-  [4, 9],
-  [4, 10],
-  [4, 11],
-  [4, 12],
-  [5, 12],
-  [5, 13],
+  [4, 5, []],
+  [4, 6, []],
+  [4, 7, []],
+  [4, 8, []],
+  [4, 9, []],
+  [4, 10, []],
+  [4, 11, []],
+  [4, 12, []],
+  [5, 12, []],
+  [5, 13, []],
+  [4, 7, [6]],
+  [4, 9, [5]],
+  [4, 11, [10]],
+  [5, 9, [6, 18]],
+  [5, 11, [7, 17]],
 ];
 export function start(l = 0) {
-  const [n, target] = configs[l],
-    a = n === 4 ? 5 : 6,
-    c = n === 4 ? 10 : 18;
-  return {
-    n,
-    cells: Array.from({ length: n * n }, (_, i) =>
-      i === a || i === c ? 1 : 0,
-    ),
-    target,
-    score: 0,
-  };
+  const [n, target, rocks] = configs[l],
+    cells = Array(n * n).fill(0);
+  rocks.forEach((r) => (cells[r] = -1));
+  const empty = cells.flatMap((v, i) => (v === 0 ? [i] : []));
+  cells[empty[1]] = 1;
+  cells[empty[empty.length - 2]] = 1;
+  return { n, cells, target, score: 0 };
 }
 export const win = (b) => Math.max(...b.cells) >= b.target;
 export function slide(b, x, y) {
@@ -63,16 +70,25 @@ export function slide(b, x, y) {
       const j = x + y > 0 ? n - 1 - k : k;
       return x ? row * n + j : j * n + row;
     });
-    const line = ids.map((i) => b.cells[i]).filter(Boolean);
-    let p = 0;
-    for (let k = 0; k < line.length; k++) {
-      let v = line[k];
-      if (v === line[k + 1]) {
-        k++;
-        v++;
-        score += 2 ** v;
+    let p = 0,
+      prevIdx = -1;
+    for (let idx = 0; idx < n; idx++) {
+      const v = b.cells[ids[idx]];
+      if (v === -1) {
+        cells[ids[idx]] = -1;
+        p = idx + 1;
+        prevIdx = -1;
+      } else if (v > 0) {
+        if (prevIdx >= 0 && cells[ids[prevIdx]] === v) {
+          cells[ids[prevIdx]] = v + 1;
+          score += 2 ** (v + 1);
+          prevIdx = -1;
+        } else {
+          cells[ids[p]] = v;
+          prevIdx = p;
+          p++;
+        }
       }
-      cells[ids[p++]] = v;
     }
   }
   if (cells.some((v, i) => v !== b.cells[i])) return { ...b, cells, score };
@@ -88,8 +104,9 @@ export const finished = (b) =>
 export function swipe(b, x, y) {
   const next = slide(b, x, y);
   if (!next) return;
-  const free = next.cells.flatMap((v, i) => (v ? [] : [i]));
-  next.cells[free[Math.floor(Math.random() * free.length)]] =
-    Math.random() < 0.9 ? 1 : 2;
+  const free = next.cells.flatMap((v, i) => (v === 0 ? [i] : []));
+  if (free.length)
+    next.cells[free[Math.floor(Math.random() * free.length)]] =
+      Math.random() < 0.9 ? 1 : 2;
   return next;
 }

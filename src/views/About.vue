@@ -1,0 +1,76 @@
+<script setup>
+import { ready } from "../data/games";
+</script>
+<template>
+  <article class="about-page">
+    <RouterLink to="/">‹ 返回游艺馆</RouterLink>
+    <h1>馆藏志 · 关于禅弈</h1>
+    <p>
+      「禅弈」是一座静心把玩的传统单人益智游艺馆。馆内收录
+      <b>{{ ready.length }}</b>
+      款古今中外经典的棋弈与巧思雅戏，共设四百余道循序渐进的关卡与无尽随机局。
+    </p>
+
+    <h2>四门雅戏</h2>
+    <ul>
+      <li>
+        <b>棋弈</b
+        >：孔明棋、五子棋、黑白夹棋、马踏棋盘、象棋残局——重在审势谋篇，一子定乾坤。
+      </li>
+      <li>
+        <b>解谜</b>：三国华容道、水墨数织、朝代
+        2048、九宫数独、洛书移数——重在抽丝剥茧，严丝合缝。
+      </li>
+      <li>
+        <b>雅趣</b
+        >：浮屠塔、七巧板、汉兜猜词、巧算廿四、花牌连消——重在灵思巧变，寓教于乐。
+      </li>
+      <li>
+        <b>静心</b
+        >：阴阳翻转、枯山水推石、竹涧引泉、节气寻双、古阁燃灯——重在步履从容，澄怀观道。
+      </li>
+    </ul>
+
+    <h2>便捷操作与离线把玩</h2>
+    <ul>
+      <li>
+        <b>键鼠与触屏</b>：推石、移数与 2048
+        均支持键盘方向键与手指滑动；数织与古阁燃灯支持鼠标右键快捷标白；九宫数独支持键盘数字键直填。
+      </li>
+      <li>
+        <b>宣纸与夜墨</b
+        >：点击顶栏右上角月牙图标可在温润「宣纸」与护眼「夜墨」主题间切换；喇叭图标可开关木石落子音效。
+      </li>
+      <li>
+        <b>离线安装</b>：全站采用静态预渲染与 PWA
+        离线缓存技术，首次访问后断网亦可畅玩，并可通过浏览器菜单「安装应用 /
+        添加到主屏幕」。
+      </li>
+      <li>
+        <b>隐私与备份</b
+        >：无广告、免注册、不采集任何个人数据。通关步数与朱印成就均保存在本机，可随时在「弈谱成就」页导出
+        <code>.json</code> 文件留存。
+      </li>
+    </ul>
+
+    <div class="cta">
+      <RouterLink class="red" to="/">步入游艺馆</RouterLink>
+      <RouterLink to="/records">查看我的弈谱成就 →</RouterLink>
+    </div>
+  </article>
+</template>
+<style scoped>
+.about-page ul {
+  padding-left: 20px;
+}
+.about-page li {
+  margin: 10px 0;
+}
+.cta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+</style>

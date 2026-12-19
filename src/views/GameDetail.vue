@@ -1,50 +1,93 @@
 <script setup>
 import { useRoute } from "vue-router";
-import { Undo2, RotateCcw, Clock3 } from "lucide-vue-next";
+import {
+  Undo2,
+  RotateCcw,
+  Clock3,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-vue-next";
 import { session } from "../core/session";
 import { prefs } from "../core/storage";
 const g = useRoute().meta.game;
 const { level, levels, seconds, steps, won, note, hint, reset, undo, key } =
   session(g.id);
+function doneLevel(i) {
+  return !!prefs.records[g.id + "-" + i];
+}
 </script>
 <template>
   <article class="detail">
     <div class="line">
-      <RouterLink to="/">‹ 游艺馆</RouterLink><a href="#lore">典故与规则 ↓</a>
+      <RouterLink to="/">‹ 游艺馆</RouterLink>
+      <div class="sub-links">
+        <a href="#lore">典故与规则 ↓</a>
+        <RouterLink :to="'/posts/' + g.id">破局攻略</RouterLink>
+      </div>
     </div>
     <h1>{{ g.name }}</h1>
     <div class="stage"><component :is="$route.matched[0].meta.board" /></div>
     <div class="tools">
-      <select aria-label="关卡" v-model="level">
-        <option v-for="(l, i) in levels" :value="i">{{ l }}</option></select
-      ><span>{{ steps }} 步</span><span><Clock3 /> {{ seconds }} 秒</span
-      ><button :disabled="!steps" @click="undo"><Undo2 />撤销</button
-      ><button @click="reset()"><RotateCcw />重置</button>
+      <div class="lvl-picker">
+        <button
+          :disabled="level <= 0"
+          aria-label="上一关"
+          title="上一关"
+          @click="level--"
+        >
+          <ChevronLeft />
+        </button>
+        <select aria-label="关卡" v-model="level">
+          <option v-for="(l, i) in levels" :key="i" :value="i">
+            {{ doneLevel(i) ? "✓ " : "" }}{{ l }}
+          </option>
+        </select>
+        <button
+          :disabled="level >= levels.length - 1"
+          aria-label="下一关"
+          title="下一关"
+          @click="level++"
+        >
+          <ChevronRight />
+        </button>
+      </div>
+      <span>{{ steps }} 步</span>
+      <span><Clock3 /> {{ seconds }} 秒</span>
+      <button :disabled="!steps" @click="undo"><Undo2 />撤销</button>
+      <button @click="reset()"><RotateCcw />重置</button>
     </div>
     <p>{{ hint }}</p>
     <b>{{ note }}</b>
-    <button v-if="levels[level] === '随机局'" @click="reset(true)">
-      换一局
-    </button>
-    <p v-if="prefs.records[key]">
-      最佳 {{ prefs.records[key].steps }} 步 · 最快
+    <div v-if="levels[level] === '随机局'" class="rand-row">
+      <button class="swap-btn" @click="reset(true)">换一局新题</button>
+    </div>
+    <p v-if="prefs.records[key]" class="best-line">
+      本关最佳 {{ prefs.records[key].steps }} 步 · 最快
       {{ prefs.records[key].seconds }} 秒
     </p>
     <div class="overlay" v-if="won">
       <section role="dialog" aria-label="通关">
         <strong>通关</strong>
-        <p>{{ steps }} 步 · {{ seconds }} 秒</p>
-        <button class="red" @click="reset()">再来一局</button>　<RouterLink
-          to="/"
-          >回游艺馆</RouterLink
-        >
+        <p>{{ levels[level] }} · {{ steps }} 步 · {{ seconds }} 秒</p>
+        <div class="win-btns">
+          <button v-if="level < levels.length - 1" class="red" @click="level++">
+            下一关 →
+          </button>
+          <button
+            :class="level < levels.length - 1 ? 'ghost-btn' : 'red'"
+            @click="reset(levels[level] === '随机局')"
+          >
+            再来一局
+          </button>
+          <RouterLink to="/">回游艺馆</RouterLink>
+        </div>
       </section>
     </div>
     <section id="lore">
-      <component :is="$route.matched[0].meta.article" /><RouterLink
-        :to="'/posts/' + g.id"
-        >图解攻略 · {{ g.title }} →</RouterLink
-      >
+      <component :is="$route.matched[0].meta.article" />
+      <RouterLink :to="'/posts/' + g.id">
+        图解攻略 · {{ g.title }} →
+      </RouterLink>
     </section>
   </article>
 </template>
