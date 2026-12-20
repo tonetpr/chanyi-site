@@ -21,8 +21,8 @@ import * as luo from "../src/games/luo/engine.js";
 import * as hua from "../src/games/hua/engine.js";
 import * as deng from "../src/games/deng/engine.js";
 
-test("peg 18 levels", () => {
-  assert.equal(k.levels.length, 18);
+test("peg 33 levels", () => {
+  assert.equal(k.levels.length, 32);
   const full = k.start(17);
   assert.equal(k.count(full), 32);
   assert.equal(k.count(k.jump(full, 10, 24)), 31);
@@ -124,7 +124,7 @@ q.levels.forEach((name, l) =>
 );
 
 test("shu nonogram 20 levels", () => {
-  assert.equal(shu.levels.length, 20);
+  assert.equal(shu.levels.length, 32);
   shu.levels.forEach((_, l) => {
     let b = shu.start(l);
     assert.ok(!shu.win(b));
@@ -164,7 +164,7 @@ shi.levels.forEach((name, l) =>
 );
 
 test("chao 2048 15 levels with obstacles", () => {
-  assert.equal(chao.levels.length, 15);
+  assert.equal(chao.levels.length, 32);
   const rockBoard = {
     n: 4,
     cells: [1, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -188,7 +188,7 @@ test("han idiom wordle 48 riddles", () => {
 });
 
 test("wu gomoku 20 levels", () => {
-  assert.equal(wu.levels.length, 20);
+  assert.equal(wu.levels.length, 32);
   wu.levels.forEach((_, l) => assert.equal(wu.start(l).cells.length, 225));
 });
 
@@ -220,8 +220,8 @@ ma.levels.forEach((name, l) =>
   }),
 );
 
-test("jiu sudoku 19 levels", () => {
-  assert.equal(jiu.levels.length, 19);
+test("jiu sudoku 33 levels", () => {
+  assert.equal(jiu.levels.length, 33);
   jiu.levels.forEach((_, l) =>
     assert.equal(jiu.conflicts(jiu.start(l)).size, 0),
   );
@@ -257,8 +257,8 @@ test("jieqi solar terms 16 levels", () => {
   });
 });
 
-test("xiang chinese chess endgames 16 levels", () => {
-  assert.equal(xiang.levels.length, 16);
+test("xiang chinese chess endgames 32 levels", () => {
+  assert.equal(xiang.levels.length, 32);
   xiang.levels.forEach((name, l) => {
     const b = xiang.start(l);
     assert.equal(b.cells.length, 90, name);
@@ -274,8 +274,8 @@ test("xiang chinese chess endgames 16 levels", () => {
   assert.ok(b0);
 });
 
-test("luo sliding puzzle 18 levels", () => {
-  assert.equal(luo.levels.length, 18);
+test("luo sliding puzzle 32 levels", () => {
+  assert.equal(luo.levels.length, 33);
   luo.levels.forEach((_, l) => {
     const b = luo.start(l);
     assert.ok(!luo.win(b));
