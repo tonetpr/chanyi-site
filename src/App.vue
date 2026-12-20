@@ -5,6 +5,7 @@ import {
   BookOpen,
   Award,
   Info,
+  GitBranch,
   Shuffle,
   Volume2,
   VolumeX,
@@ -48,6 +49,8 @@ useHead(() => ({
           ? "弈谱成就"
           : route.path === "/about"
             ? "馆藏志"
+            : route.path === "/updates"
+              ? "馆务与发布记录"
             : "典籍攻略") + " · 禅弈",
   meta: [
     {
@@ -93,25 +96,35 @@ async function load(e) {
         <small class="sub">传统游艺馆</small>
       </RouterLink>
       <div class="nav-links">
-        <RouterLink to="/" :class="{ cur: route.path === '/' }">
+        <RouterLink to="/" aria-label="游艺馆" :class="{ cur: route.path === '/' }">
           <Compass /><b>游艺馆</b>
         </RouterLink>
         <RouterLink
           to="/posts"
+          aria-label="典籍攻略"
           :class="{ cur: route.path.startsWith('/posts') }"
         >
           <BookOpen /><b>典籍<span>攻略</span></b>
         </RouterLink>
-        <RouterLink to="/records" :class="{ cur: route.path === '/records' }">
+        <RouterLink to="/records" aria-label="弈谱成就" :class="{ cur: route.path === '/records' }">
           <Award /><b>弈谱<span>成就</span></b>
           <em v-if="clearedCount" class="badge">{{ clearedCount }}</em>
         </RouterLink>
         <RouterLink
           to="/about"
           class="hide-sm"
+          aria-label="馆藏志"
           :class="{ cur: route.path === '/about' }"
         >
           <Info /><b>馆藏志</b>
+        </RouterLink>
+        <RouterLink
+          to="/updates"
+          aria-label="馆务与发布记录"
+          title="馆务与发布记录"
+          :class="{ cur: route.path === '/updates' }"
+        >
+          <GitBranch /><b>馆务</b>
         </RouterLink>
         <button class="rand-btn" title="随机进入一款雅戏" @click="randomGame">
           <Shuffle /><b>随缘</b>

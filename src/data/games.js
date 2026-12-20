@@ -116,6 +116,13 @@ export const games = [
     "步步探雷，静心推断",
     "先看数字，再数旗标",
   ],
+  [
+    "quzi",
+    "取子制胜",
+    "棋弈",
+    "轮流取子，计算先机",
+    "先算尼姆和，再决定取几枚",
+  ],
 ].map(([id, name, category, desc, title]) => ({
   id,
   name,
@@ -124,6 +131,7 @@ export const games = [
   title,
   status: title ? "ready" : "coming",
   ...(id === "leiyin" ? { cover: "/20.svg" } : {}),
+  ...(id === "quzi" ? { cover: "/21.svg" } : {}),
 }));
 
 const levelCounts = {
@@ -141,6 +149,7 @@ const levelCounts = {
   leiyin: 12,
   ma: 32,
   qiao: 20,
+  quzi: 24,
   quan: 20,
   shi: 20,
   shu: 32,

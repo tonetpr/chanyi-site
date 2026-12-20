@@ -85,6 +85,12 @@ function pick() {
         <span>游戏、关卡与站点持续修整</span>
       </div>
       <div class="update-grid">
+        <RouterLink class="update-card" to="/games/quzi">
+          <span class="update-mark">新游</span>
+          <b>取子制胜 · 24 局</b>
+          <p>与电脑轮流取子，在尼姆和中寻找先手。</p>
+          <span class="update-link">开始对局 →</span>
+        </RouterLink>
         <RouterLink class="update-card" to="/games/qiao">
           <span class="update-mark">交互</span>
           <b>七巧板支持拖曳拼放</b>
