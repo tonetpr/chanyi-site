@@ -25,6 +25,7 @@ import { play } from "./core/audio";
 const route = useRoute(),
   router = useRouter();
 const clearedCount = computed(() => Object.keys(prefs.records).length);
+if (typeof window !== "undefined") init();
 
 function randomGame() {
   const pool = ready.filter((g) => g.id !== route.meta.game?.id);
@@ -52,6 +53,8 @@ useHead(() => ({
             ? "馆藏志"
             : route.path === "/updates"
               ? "馆务与发布记录"
+            : route.path === "/daily"
+              ? "每日一局"
             : "典籍攻略") + " · 禅弈",
   meta: [
     {
@@ -64,7 +67,6 @@ useHead(() => ({
 }));
 
 onMounted(() => {
-  init();
   if ("serviceWorker" in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     let refreshing = false;

@@ -29,6 +29,7 @@ const routes = [
   { path: "/records", component: () => import("./views/Records.vue") },
   { path: "/about", component: () => import("./views/About.vue") },
   { path: "/updates", component: () => import("./views/Updates.vue") },
+  { path: "/daily", component: () => import("./views/Daily.vue") },
   ...ready.flatMap((game) => {
     const id = game.id;
     return [

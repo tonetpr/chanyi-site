@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "build": "vite-ssg build",
+    "check:catalog": "node scripts/check-game-catalog.js",
+    "build": "npm run check:catalog && vite-ssg build",
     "dev": "vite"
   },
   "keywords": [],

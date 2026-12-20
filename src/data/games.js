@@ -170,8 +170,26 @@ const randomModes = new Set([
   "deng",
   "quzi",
 ]);
+const audienceTags = {
+  fututa: ["入门友好"],
+  jieqi: ["入门友好", "静心慢玩"],
+  leiyin: ["入门友好", "观察推理"],
+  qiao: ["观察推理"],
+  shu: ["观察推理"],
+  deng: ["观察推理", "静心慢玩"],
+  shi: ["静心慢玩"],
+  quan: ["静心慢玩"],
+  yinyang: ["入门友好", "静心慢玩"],
+  hua: ["静心慢玩"],
+  quzi: ["入门友好", "策略对弈"],
+  heibai: ["策略对弈"],
+  wu: ["策略对弈"],
+  xiang: ["策略对弈"],
+  kongmingqi: ["策略对弈"],
+};
 games.forEach((game) => {
   game.hasRandomMode = randomModes.has(game.id);
   game.levelCount = levelCounts[game.id] - Number(game.hasRandomMode);
+  game.tags = audienceTags[game.id] || [];
 });
 export const ready = games.filter((g) => g.status === "ready");

@@ -1,5 +1,5 @@
 <script setup>
-import { GitBranch, ArrowUpRight, Puzzle, Layers3 } from "lucide-vue-next";
+import { GitBranch, ArrowUpRight, Puzzle, Layers3, CalendarDays } from "lucide-vue-next";
 import { ready } from "../data/games";
 
 const totalLevels = ready.reduce((sum, game) => sum + game.levelCount, 0);
@@ -34,6 +34,11 @@ const workflow = "https://github.com/tonetpr/chanyi-site/actions/workflows/pages
       <RouterLink class="note-row" to="/games/leiyin">
         <span class="note-icon"><Layers3 /></span>
         <span class="note-body"><small>新游入馆</small><b>雷隐九宫 · 12 道关卡</b><em>新增电脑右键插旗、移动端插旗模式与逐步加密的雷区。</em></span>
+        <ArrowUpRight class="note-arrow" />
+      </RouterLink>
+      <RouterLink class="note-row" to="/daily">
+        <span class="note-icon"><CalendarDays /></span>
+        <span class="note-body"><small>每日挑战</small><b>新增 14 日题目回看</b><em>每日轮换固定关卡，可从馆务导航进入并重玩最近两周题目。</em></span>
         <ArrowUpRight class="note-arrow" />
       </RouterLink>
       <a class="note-row deployment-row" :href="workflow" target="_blank" rel="noopener noreferrer">

@@ -9,10 +9,25 @@ import {
 } from "lucide-vue-next";
 import { session } from "../core/session";
 import { prefs } from "../core/storage";
-import { computed } from "vue";
-const g = useRoute().meta.game;
+import { computed, watch } from "vue";
+const route = useRoute();
+const g = route.meta.game;
+const initialRaw = route.query.level;
+const initialLevel = typeof initialRaw === "string" ? Number(initialRaw) : null;
 const { level, levels, seconds, steps, won, note, hint, reset, undo, key } =
-  session(g.id);
+  session(g.id, Number.isSafeInteger(initialLevel) ? initialLevel : null);
+watch(
+  () => route.query.level,
+  (raw) => {
+    if (typeof raw !== "string") return;
+    const value = Number(raw);
+    if (Number.isSafeInteger(value) && value >= 0 && value < levels.value.length)
+      level.value = value;
+  },
+);
+const dailyDay = computed(() =>
+  typeof route.query.day === "string" ? route.query.day : "",
+);
 function doneLevel(i) {
   return !!prefs.records[g.id + "-" + i];
 }
@@ -41,6 +56,8 @@ const progress = computed(() =>
       </div>
     </div>
     <h1>{{ g.name }}</h1>
+    <p class="game-brief">{{ g.desc }}</p>
+    <p v-if="dailyDay" class="daily-context">每日挑战 · {{ dailyDay }}</p>
     <div class="stage"><component :is="$route.matched[0].meta.board" /></div>
     <div class="tools">
       <div class="lvl-picker">
@@ -75,7 +92,10 @@ const progress = computed(() =>
       <div><span>修习进度</span><b>{{ clearedCount }} / {{ fixedCount }} 关</b><span>{{ progress }}%</span></div>
       <i><b :style="{ width: `${progress}%` }" /></i>
     </div>
-    <p>{{ hint }}</p>
+    <details class="game-help">
+      <summary>玩法提示</summary>
+      <p>{{ hint }}</p>
+    </details>
     <b>{{ note }}</b>
     <div v-if="levels[level] === '随机局'" class="rand-row">
       <button class="swap-btn" @click="reset(true)">换一局新题</button>

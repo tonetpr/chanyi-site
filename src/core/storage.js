@@ -1,8 +1,20 @@
 import { reactive, watch } from "vue";
-export const prefs = reactive({ night: false, sound: true, records: {} });
+export const prefs = reactive({
+  night: false,
+  sound: true,
+  records: {},
+  lastGame: null,
+  lastLevels: {},
+});
 const key = "zen-play-v1";
 export function restore(raw) {
-  const { night, sound, records } = JSON.parse(raw);
+  const {
+    night,
+    sound,
+    records,
+    lastGame = null,
+    lastLevels = {},
+  } = JSON.parse(raw);
   if (
     typeof night !== "boolean" ||
     typeof sound !== "boolean" ||
@@ -13,10 +25,17 @@ export function restore(raw) {
       ([k, r]) =>
         !/^\w+-\d+$/.test(k) ||
         ![r.steps, r.seconds].every((n) => Number.isSafeInteger(n) && n >= 0),
+    ) ||
+    !(lastGame === null || (typeof lastGame === "string" && /^\w+$/.test(lastGame))) ||
+    !lastLevels ||
+    typeof lastLevels !== "object" ||
+    Array.isArray(lastLevels) ||
+    Object.entries(lastLevels).some(
+      ([id, level]) => !/^\w+$/.test(id) || !Number.isSafeInteger(level) || level < 0,
     )
   )
     throw Error();
-  Object.assign(prefs, { night, sound, records });
+  Object.assign(prefs, { night, sound, records, lastGame, lastLevels });
 }
 export function init() {
   try {

@@ -1,11 +1,14 @@
 <script setup>
 import { ref, computed } from "vue";
-import { ArrowRight, Shuffle, Award, ExternalLink } from "lucide-vue-next";
+import { ArrowRight, Shuffle, Award, ExternalLink, CalendarDays, Search } from "lucide-vue-next";
 import { games, ready } from "../data/games";
 import { prefs, best } from "../core/storage";
 
 const active = ref("全部");
+const scope = ref("全部玩法");
+const search = ref("");
 const cats = ["全部", "棋弈", "解谜", "雅趣", "静心"];
+const scopes = ["全部玩法", "入门友好", "静心慢玩", "策略对弈", "随机开局"];
 const ways = [
   { title: "轻巧入门", desc: "规则简单，几步就能开局", ids: ["fututa", "jieqi", "quzi"] },
   { title: "图形推理", desc: "观察形状与线索，慢慢拼出答案", ids: ["qiao", "shu", "deng"] },
@@ -19,18 +22,37 @@ function catCount(c) {
     : games.filter((g) => g.category === c).length;
 }
 function clearedOf(id) {
-  return Object.keys(prefs.records).filter((k) => k.startsWith(id + "-"))
-    .length;
+  const game = games.find((item) => item.id === id);
+  return Object.keys(prefs.records).filter((key) => {
+    if (!key.startsWith(id + "-")) return false;
+    const index = Number(key.slice(id.length + 1));
+    return !game?.hasRandomMode || index < game.levelCount;
+  }).length;
 }
 function progressText(g) {
   return `${clearedOf(g.id)} / ${g.levelCount} 关已通`;
 }
 const totalCleared = computed(() => Object.keys(prefs.records).length);
+const resumeGame = computed(() => games.find((g) => g.id === prefs.lastGame));
 const fixedLevelCount = ready.reduce((sum, g) => sum + g.levelCount, 0);
 const randomModeCount = ready.filter((g) => g.hasRandomMode).length;
 function pick() {
   return ready[Math.floor(Math.random() * ready.length)].id;
 }
+const visibleGames = computed(() => {
+  const query = search.value.trim().toLocaleLowerCase();
+  return games
+    .map((game, index) => ({ game, index }))
+    .filter(({ game }) => active.value === "全部" || active.value === game.category)
+    .filter(({ game }) => {
+      if (scope.value === "随机开局") return game.hasRandomMode;
+      return scope.value === "全部玩法" || game.tags.includes(scope.value);
+    })
+    .filter(({ game }) =>
+      !query || `${game.name} ${game.category} ${game.desc} ${game.title} ${game.tags.join(" ")}`
+        .toLocaleLowerCase().includes(query),
+    );
+});
 </script>
 <template>
   <section class="hero">
@@ -41,6 +63,10 @@ function pick() {
         <button class="red" @click="$router.push('/games/' + pick())">
           <Shuffle />随缘一局
         </button>
+        <RouterLink class="hero-sub" to="/daily"><CalendarDays />今日挑战</RouterLink>
+        <RouterLink v-if="resumeGame" class="hero-sub" :to="'/games/' + resumeGame.id">
+          <ArrowRight />继续 {{ resumeGame.name }}
+        </RouterLink>
         <RouterLink v-if="totalCleared" class="hero-sub" to="/records">
           <Award />已破 {{ totalCleared }} 关 · 查看弈谱
         </RouterLink>
@@ -71,10 +97,14 @@ function pick() {
         {{ c }}<sup class="cnt">{{ catCount(c) }}</sup>
       </button>
     </div>
+    <div class="game-discovery">
+      <label class="game-search"><Search /><input v-model="search" type="search" placeholder="搜游戏名、玩法或类别" aria-label="搜索游戏" /></label>
+      <label class="scope-select"><span>玩法</span><select v-model="scope" aria-label="按玩法筛选"><option v-for="s in scopes" :key="s">{{ s }}</option></select></label>
+      <span class="result-count">找到 {{ visibleGames.length }} 款</span>
+    </div>
     <div class="cards">
-      <template v-for="(g, i) in games" :key="g.id">
+      <template v-for="{ game: g, index: i } in visibleGames" :key="g.id">
         <RouterLink
-          v-if="active === '全部' || active === g.category"
           class="card"
           :to="'/games/' + g.id"
         >
@@ -82,6 +112,10 @@ function pick() {
           <img :src="g.cover || '/' + i + '.webp'" alt="" loading="lazy" />
           <h2>{{ g.name }}</h2>
           <p>{{ g.desc }}</p>
+          <div v-if="g.tags.length || g.hasRandomMode" class="card-tags">
+            <span v-for="tag in g.tags.slice(0, 2)" :key="tag">{{ tag }}</span>
+            <span v-if="g.hasRandomMode">随机局</span>
+          </div>
           <div class="card-progress" :aria-label="progressText(g)">
             <span>{{ progressText(g) }}</span>
             <i><b :style="{ width: `${Math.min(100, clearedOf(g.id) / g.levelCount * 100)}%` }" /></i>
@@ -96,6 +130,7 @@ function pick() {
           </div>
         </RouterLink>
       </template>
+      <p v-if="!visibleGames.length" class="empty-games">没有找到符合条件的游戏，试试其他关键词或筛选。</p>
     </div>
     <section class="updates" aria-labelledby="updates-title">
       <div class="updates-heading">

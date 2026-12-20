@@ -1,7 +1,7 @@
 import { ref, computed, provide, inject, onUnmounted, watch } from "vue";
 import { play } from "./audio";
 import { prefs } from "./storage";
-export function session(id) {
+export function session(id, requestedLevel = null) {
   const history = ref([]),
     board = computed(() => history.value.at(-1)),
     steps = computed(() => history.value.length - 1),
@@ -34,9 +34,22 @@ export function session(id) {
     engine = e;
     levels.value = e.levels;
     hint.value = e.hint;
+    const remembered = Number.isSafeInteger(prefs.lastLevels[id])
+      ? prefs.lastLevels[id]
+      : 0;
+    const initial = Number.isSafeInteger(requestedLevel)
+      ? requestedLevel
+      : remembered;
+    level.value = Math.max(0, Math.min(initial, e.levels.length - 1));
+    prefs.lastGame = id;
+    prefs.lastLevels[id] = level.value;
     reset(true);
   }
-  watch(level, () => reset(true));
+  watch(level, () => {
+    reset(true);
+    prefs.lastGame = id;
+    prefs.lastLevels[id] = level.value;
+  });
   function over() {
     return won.value || engine.finished?.(board.value);
   }
