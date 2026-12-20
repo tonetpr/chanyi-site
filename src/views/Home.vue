@@ -79,6 +79,32 @@ function pick() {
         </RouterLink>
       </template>
     </div>
+    <section class="updates" aria-labelledby="updates-title">
+      <div class="updates-heading">
+        <div><small>馆务札记</small><h2 id="updates-title">近来新事</h2></div>
+        <span>游戏、关卡与站点持续修整</span>
+      </div>
+      <div class="update-grid">
+        <RouterLink class="update-card" to="/games/qiao">
+          <span class="update-mark">交互</span>
+          <b>七巧板支持拖曳拼放</b>
+          <p>拖动木片对准剪影，也可继续点选旋转。</p>
+          <span class="update-link">去试拼 →</span>
+        </RouterLink>
+        <RouterLink class="update-card" to="/games/leiyin">
+          <span class="update-mark">新游</span>
+          <b>雷隐九宫 · 12 道新局</b>
+          <p>从六路小盘开始，逐步练习读数与标雷。</p>
+          <span class="update-link">入局探雷 →</span>
+        </RouterLink>
+        <a class="update-card" href="https://github.com/tonetpr/chanyi-site/actions/workflows/pages.yml" target="_blank" rel="noopener noreferrer">
+          <span class="update-mark">发布</span>
+          <b>GitHub Pages 部署记录</b>
+          <p>查看构建、发布状态与每次部署日志。</p>
+          <span class="update-link">查看工作流 ↗</span>
+        </a>
+      </div>
+    </section>
     <section class="sister-sites" aria-labelledby="sister-title">
       <div class="sister-intro">
         <small>DOSBAT · 延伸阅读</small>

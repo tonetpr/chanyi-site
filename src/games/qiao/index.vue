@@ -1,7 +1,7 @@
 <script setup>
 import * as e from "./engine";
 import { useBoard } from "../../core/session";
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 const { board, move, selected, note } = useBoard(e);
 const colors = [
     "#a83c28",
@@ -14,9 +14,24 @@ const colors = [
   ],
   angles = ref([1, 2, 3, 4, 5, 6, 7]),
   guides = ref(false),
-  svgEl = ref(null);
+  svgEl = ref(null),
+  dragging = ref(null),
+  dragAt = ref(null);
+let suppressTrayClick = false;
+let dragMoved = false;
 const pts = (p) => p.map((a) => a.join(",")).join(" ");
 const viewBox = computed(() => e.bounds(board.value.slots));
+const dragShape = computed(() =>
+  dragging.value == null
+    ? []
+    : e.normalize(e.rotate(e.pieces[dragging.value], angles.value[dragging.value])),
+);
+const dragTransform = computed(() => {
+  if (!dragAt.value || !dragShape.value.length) return "";
+  const cx = dragShape.value.reduce((s, p) => s + p[0], 0) / dragShape.value.length;
+  const cy = dragShape.value.reduce((s, p) => s + p[1], 0) / dragShape.value.length;
+  return `translate(${dragAt.value[0] - cx} ${dragAt.value[1] - cy})`;
+});
 function pickNext(placed) {
   const idx = e.pieces.findIndex((_, i) => !placed.includes(i));
   selected.value = idx >= 0 ? idx : null;
@@ -28,9 +43,52 @@ watch(board, (b) => {
   const done = b.placed.filter((v) => v >= 0).length;
   note.value = done ? `已归位 ${done} / 7 片` : "";
 });
+onMounted(() => {
+  window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointercancel", cancelDrag);
+});
+onUnmounted(() => {
+  window.removeEventListener("pointerup", finishDrag);
+  window.removeEventListener("pointercancel", cancelDrag);
+});
 function choose(i) {
+  if (suppressTrayClick) return;
   if (selected.value === i) angles.value[i] = (angles.value[i] + 1) % 8;
   else selected.value = i;
+}
+function beginDrag(i) {
+  if (board.value.placed.includes(i)) return;
+  dragging.value = i;
+  dragAt.value = null;
+  dragMoved = false;
+  suppressTrayClick = true;
+}
+function trackDrag(ev) {
+  if (dragging.value !== null) {
+    dragAt.value = toSvgPoint(ev);
+    dragMoved = true;
+  }
+}
+function finishDrag(ev) {
+  if (dragging.value === null) return;
+  const idx = dragging.value;
+  const rect = svgEl.value?.getBoundingClientRect();
+  if (rect && ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+    const next = e.place(board.value, idx, angles.value[idx], -1, toSvgPoint(ev));
+    if (next) move(next);
+    else { selected.value = idx; note.value = "木片需贴合剪影，可在拼板上微调或旋转"; }
+  }
+  dragging.value = null;
+  dragAt.value = null;
+  suppressTrayClick = dragMoved;
+  if (dragMoved) setTimeout(() => { suppressTrayClick = false; }, 0);
+  dragMoved = false;
+}
+function cancelDrag() {
+  dragging.value = null;
+  dragAt.value = null;
+  suppressTrayClick = false;
+  dragMoved = false;
 }
 function turn(delta) {
   if (selected.value === null) return;
@@ -74,7 +132,7 @@ function trayBox(p) {
 <template>
   <div class="puzzle">
     <div class="frame">
-      <svg ref="svgEl" class="picture" :viewBox="viewBox">
+      <svg ref="svgEl" class="picture" :viewBox="viewBox" @pointermove="trackDrag">
         <polygon
           v-for="(p, j) in board.slots"
           :key="'s' + j"
@@ -100,6 +158,16 @@ function trayBox(p) {
           @keydown.enter="put(j)"
           @keydown.space.prevent="put(j)"
         />
+        <polygon
+          v-if="dragAt && dragShape.length"
+          class="drag-ghost"
+          :points="pts(dragShape)"
+          :transform="dragTransform"
+          :fill="colors[dragging]"
+          stroke="#2b180a66"
+          stroke-width=".05"
+          stroke-linejoin="round"
+        />
       </svg>
     </div>
     <div class="tray">
@@ -109,6 +177,7 @@ function trayBox(p) {
         :disabled="board.placed.includes(i)"
         :aria-label="'木片' + (i + 1)"
         :aria-pressed="selected === i"
+        @pointerdown.prevent="beginDrag(i)"
         @click="choose(i)"
       >
         <svg :viewBox="trayBox(e.normalize(e.rotate(p, angles[i])))">
@@ -130,6 +199,7 @@ function trayBox(p) {
       <button :aria-pressed="guides" @click="guides = !guides">
         {{ guides ? "隐去暗线" : "参考暗线" }}
       </button>
+      <span class="drag-help">拖动木片到剪影，或点选后点剪影</span>
     </div>
   </div>
 </template>
@@ -157,6 +227,8 @@ function trayBox(p) {
   display: block;
   margin: auto;
 }
+.picture { touch-action: none; }
+.drag-ghost { pointer-events: none; opacity: .72; stroke-dasharray: .12 .07; filter: drop-shadow(0 .04px .08px #26150788); }
 polygon {
   cursor: pointer;
   outline: none;
@@ -174,9 +246,12 @@ polygon {
   background: var(--card);
   border-radius: 6px;
   padding: 4px;
+  touch-action: none;
+  cursor: grab;
   display: grid;
   place-items: center;
 }
+.tray button:active { cursor: grabbing; }
 .tray button[aria-pressed="true"] {
   outline: 2px solid var(--red);
   background: var(--paper);
