@@ -41,7 +41,7 @@ const badges = computed(() => {
     ["登峰造极", "累计破局 150 关", s.cleared >= 150],
     ["四艺兼修", "棋弈、解谜、雅趣、静心各破一关", cats.size >= 4],
     ["博古通今", "涉猎十款以上不同雅戏", s.touched >= 10],
-    ["满堂俱明", "全馆二十款雅戏皆有破局", s.touched >= ready.length],
+    ["满堂俱明", `全馆 ${ready.length} 款雅戏皆有破局`, s.touched >= ready.length],
     ["华容脱困", "三国华容道通关 5 局", (s.byGame.huarongdao || 0) >= 5],
     [
       "手谈连珠",
@@ -152,7 +152,7 @@ function clearAll() {
         class="ledger-row"
         :to="'/games/' + g.id"
       >
-        <img :src="'/' + i + '.webp'" width="54" height="54" alt="" />
+        <img :src="g.cover || '/' + i + '.webp'" width="54" height="54" alt="" />
         <div class="meta">
           <b
             >{{ g.name }} <small>· {{ g.category }}</small></b

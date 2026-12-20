@@ -27,7 +27,7 @@ function pick() {
   <section class="hero">
     <div class="wrap">
       <h1>静心入局<span>，</span>弈趣自生</h1>
-      <p>传统单人益智游艺馆 · 二十款经典雅戏</p>
+      <p>传统单人益智游艺馆 · {{ ready.length }} 款经典雅戏</p>
       <div class="hero-btns">
         <button class="red" @click="$router.push('/games/' + pick())">
           <Shuffle />随缘一局

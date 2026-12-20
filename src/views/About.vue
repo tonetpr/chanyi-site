@@ -8,7 +8,9 @@ import { ready } from "../data/games";
     <p>
       「禅弈」是一座静心把玩的传统单人益智游艺馆。馆内收录
       <b>{{ ready.length }}</b>
-      款古今中外经典的棋弈与巧思雅戏，共设四百余道循序渐进的关卡与无尽随机局。
+      款古今中外经典的棋弈与巧思雅戏，共设
+      {{ ready.reduce((sum, game) => sum + game.levelCount, 0) }}
+      道循序渐进的关卡与无尽随机局。
     </p>
 
     <h2>四门雅戏</h2>

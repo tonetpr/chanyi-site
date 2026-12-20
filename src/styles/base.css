@@ -542,6 +542,11 @@ article h2 {
   align-items: center;
   gap: 4px;
 }
+.lvl-picker select {
+  width: min(55vw, 290px);
+  min-width: 155px;
+  text-overflow: ellipsis;
+}
 .lvl-picker button {
   width: 30px;
   height: 32px;
@@ -583,6 +588,27 @@ article h2 {
   justify-content: center;
   gap: 22px;
   flex-wrap: wrap;
+}
+.tools > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gray);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tools > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--card);
+  font-size: 14px;
+}
+.tools > button:hover:not(:disabled) {
+  border-color: var(--wood);
 }
 .level-progress {
   width: min(520px, 88%);
@@ -931,8 +957,20 @@ pre {
     margin-bottom: 4px;
   }
   .tools {
-    gap: 10px;
+    gap: 8px;
     font-size: 14px;
+  }
+  .tools > span,
+  .tools > button {
+    font-size: 13px;
+  }
+  .lvl-picker {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 3px;
+  }
+  .lvl-picker select {
+    width: min(68vw, 290px);
   }
   .tools svg {
     width: 15px;
