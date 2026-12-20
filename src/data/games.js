@@ -123,6 +123,8 @@ export const games = [
     "轮流取子，计算先机",
     "先算尼姆和，再决定取几枚",
   ],
+  ["shizi", "洛书活字", "解谜", "推移木牌，按序归位", "先安角位，再理横纵两线"],
+  ["yunjun", "运粮棋阵", "解谜", "推箱入仓，步步留路", "先看目标仓位，再规划退路"],
 ].map(([id, name, category, desc, title]) => ({
   id,
   name,
@@ -150,6 +152,8 @@ const levelCounts = {
   ma: 32,
   qiao: 20,
   quzi: 25,
+  shizi: 18,
+  yunjun: 12,
   quan: 20,
   shi: 20,
   shu: 32,
@@ -182,6 +186,8 @@ const audienceTags = {
   yinyang: ["入门友好", "静心慢玩"],
   hua: ["静心慢玩"],
   quzi: ["入门友好", "策略对弈"],
+  shizi: ["观察推理"],
+  yunjun: ["观察推理", "静心慢玩"],
   heibai: ["策略对弈"],
   wu: ["策略对弈"],
   xiang: ["策略对弈"],
@@ -191,5 +197,7 @@ games.forEach((game) => {
   game.hasRandomMode = randomModes.has(game.id);
   game.levelCount = levelCounts[game.id] - Number(game.hasRandomMode);
   game.tags = audienceTags[game.id] || [];
+  if (game.id === "shizi") game.cover = "/18.svg";
+  if (game.id === "yunjun") game.cover = "/19.svg";
 });
 export const ready = games.filter((g) => g.status === "ready");

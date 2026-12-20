@@ -10,10 +10,9 @@ const search = ref("");
 const cats = ["全部", "棋弈", "解谜", "雅趣", "静心"];
 const scopes = ["全部玩法", "入门友好", "静心慢玩", "策略对弈", "随机开局"];
 const ways = [
-  { title: "轻巧入门", desc: "规则简单，几步就能开局", ids: ["fututa", "jieqi", "quzi"] },
-  { title: "图形推理", desc: "观察形状与线索，慢慢拼出答案", ids: ["qiao", "shu", "deng"] },
-  { title: "安静慢解", desc: "不赶时间，顺着局面一步步走", ids: ["shi", "quan", "yinyang"] },
-  { title: "手谈策略", desc: "看全局、留后手，与电脑过招", ids: ["heibai", "wu", "xiang"] },
+  { title: "弈 · 棋阵推演", desc: "落子、取舍与残局推演", ids: ["kongmingqi", "xiang", "wu", "quzi"] },
+  { title: "巧 · 器物拼排", desc: "移牌、拼形与步步归位", ids: ["huarongdao", "qiao", "shizi", "fututa"] },
+  { title: "悟 · 静心逻辑", desc: "读线索、推箱子、慢慢解开", ids: ["deng", "shu", "yunjun", "jiu"] },
 ];
 function gameOf(id) { return games.find((g) => g.id === id); }
 function catCount(c) {
@@ -155,6 +154,18 @@ const visibleGames = computed(() => {
           <b>雷隐九宫 · 12 道新局</b>
           <p>从六路小盘开始，逐步练习读数与标雷。</p>
           <span class="update-link">入局探雷 →</span>
+        </RouterLink>
+        <RouterLink class="update-card" to="/games/shizi">
+          <span class="update-mark">新游</span>
+          <b>洛书活字 · 18 局</b>
+          <p>壹至拾伍木牌归位，点击连推或使用方向键。</p>
+          <span class="update-link">开始排局 →</span>
+        </RouterLink>
+        <RouterLink class="update-card" to="/games/yunjun">
+          <span class="update-mark">新游</span>
+          <b>运粮棋阵 · 12 局</b>
+          <p>推车入仓，观察死角与狭道，步步留路。</p>
+          <span class="update-link">开始推演 →</span>
         </RouterLink>
         <a class="update-card" href="https://github.com/tonetpr/chanyi-site/actions/workflows/pages.yml" target="_blank" rel="noopener noreferrer">
           <span class="update-mark">发布</span>
