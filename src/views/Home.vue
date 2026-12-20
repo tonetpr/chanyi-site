@@ -81,15 +81,15 @@ function pick() {
     </div>
     <section class="sister-sites" aria-labelledby="sister-title">
       <div class="sister-intro">
-        <small>DOSBAT · SITES</small>
-        <h2 id="sister-title">同游一方天地</h2>
-        <p>从静心游艺出发，去看看姊妹站里的另一种灵感。</p>
+        <small>DOSBAT · 延伸阅读</small>
+        <h2 id="sister-title">技术知识与东方文化</h2>
+        <p>从工程实践到观象日历，继续浏览 DOSBAT 旗下站点。</p>
       </div>
       <a href="https://dosbat.com" target="_blank" rel="noopener noreferrer">
-        <span class="sister-mark">DOS</span><span><b>dosbat.com</b><small>主站 · 探索更多作品与内容</small></span><ExternalLink />
+        <span class="sister-mark">DOS</span><span><b>dosbat.com</b><small>工程师知识库 · 技术文章、手册与在线工具</small></span><ExternalLink />
       </a>
       <a href="https://gx.dosbat.com" target="_blank" rel="noopener noreferrer">
-        <span class="sister-mark sister-mark-alt">GX</span><span><b>gx.dosbat.com</b><small>游戏站 · 发现更多轻松玩法</small></span><ExternalLink />
+        <span class="sister-mark sister-mark-alt">GX</span><span><b>gx.dosbat.com</b><small>观象 · 东方文化日历、易经、黄历与塔罗</small></span><ExternalLink />
       </a>
     </section>
   </main>

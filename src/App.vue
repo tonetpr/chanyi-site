@@ -157,13 +157,6 @@ async function load(e) {
         <RouterLink to="/posts">典籍攻略</RouterLink>
         <RouterLink to="/records">弈谱成就</RouterLink>
         <RouterLink to="/about">馆藏志</RouterLink>
-        <span class="dot">·</span>
-        <a href="https://dosbat.com" target="_blank" rel="noopener"
-          >dosbat.com</a
-        >
-        <a href="https://gx.dosbat.com" target="_blank" rel="noopener"
-          >gx.dosbat.com</a
-        >
       </div>
       <div class="foot-actions">
         <button @click="backup"><Download />导出记录</button>

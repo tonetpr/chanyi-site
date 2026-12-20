@@ -53,14 +53,14 @@ import { ready } from "../data/games";
       </li>
     </ul>
 
-    <h2>姊妹站 · 同游 DOSBAT</h2>
-    <p>禅弈属于 DOSBAT 站点矩阵。欢迎从这里前往主站与游戏站，继续发现不同主题的作品。</p>
+    <h2>DOSBAT 站点</h2>
+    <p>禅弈之外，DOSBAT 还整理工程技术知识，并以「观象」呈现东方文化日历与相关内容。</p>
     <div class="sister-links">
       <a href="https://dosbat.com" target="_blank" rel="noopener noreferrer">
-        <b>dosbat.com</b><span>主站 · 更多作品与内容 ↗</span>
+        <b>dosbat.com</b><span>工程师知识库 · 技术文章、手册与在线工具 ↗</span>
       </a>
       <a href="https://gx.dosbat.com" target="_blank" rel="noopener noreferrer">
-        <b>gx.dosbat.com</b><span>游戏站 · 更多轻松玩法 ↗</span>
+        <b>gx.dosbat.com</b><span>观象 · 东方文化日历、易经、黄历与塔罗 ↗</span>
       </a>
     </div>
 
