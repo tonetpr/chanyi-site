@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { ArrowRight, Shuffle, Award } from "lucide-vue-next";
+import { ArrowRight, Shuffle, Award, ExternalLink } from "lucide-vue-next";
 import { games, ready } from "../data/games";
 import { prefs, best } from "../core/storage";
 
@@ -39,6 +39,10 @@ function pick() {
     </div>
   </section>
   <main class="wrap">
+    <div class="section-heading">
+      <div><small>PLAY AT YOUR PACE</small><h2>择一局，慢慢解</h2></div>
+      <span>{{ ready.length }} 款雅戏 · {{ ready.reduce((n, g) => n + g.levelCount, 0) }} 道关卡</span>
+    </div>
     <div class="filters">
       <button
         v-for="c in cats"
@@ -75,5 +79,18 @@ function pick() {
         </RouterLink>
       </template>
     </div>
+    <section class="sister-sites" aria-labelledby="sister-title">
+      <div class="sister-intro">
+        <small>DOSBAT · SITES</small>
+        <h2 id="sister-title">同游一方天地</h2>
+        <p>从静心游艺出发，去看看姊妹站里的另一种灵感。</p>
+      </div>
+      <a href="https://dosbat.com" target="_blank" rel="noopener noreferrer">
+        <span class="sister-mark">DOS</span><span><b>dosbat.com</b><small>主站 · 探索更多作品与内容</small></span><ExternalLink />
+      </a>
+      <a href="https://gx.dosbat.com" target="_blank" rel="noopener noreferrer">
+        <span class="sister-mark sister-mark-alt">GX</span><span><b>gx.dosbat.com</b><small>游戏站 · 发现更多轻松玩法</small></span><ExternalLink />
+      </a>
+    </section>
   </main>
 </template>

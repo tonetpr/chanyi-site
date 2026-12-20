@@ -53,6 +53,17 @@ import { ready } from "../data/games";
       </li>
     </ul>
 
+    <h2>姊妹站 · 同游 DOSBAT</h2>
+    <p>禅弈属于 DOSBAT 站点矩阵。欢迎从这里前往主站与游戏站，继续发现不同主题的作品。</p>
+    <div class="sister-links">
+      <a href="https://dosbat.com" target="_blank" rel="noopener noreferrer">
+        <b>dosbat.com</b><span>主站 · 更多作品与内容 ↗</span>
+      </a>
+      <a href="https://gx.dosbat.com" target="_blank" rel="noopener noreferrer">
+        <b>gx.dosbat.com</b><span>游戏站 · 更多轻松玩法 ↗</span>
+      </a>
+    </div>
+
     <div class="cta">
       <RouterLink class="red" to="/">步入游艺馆</RouterLink>
       <RouterLink to="/records">查看我的弈谱成就 →</RouterLink>
@@ -66,11 +77,40 @@ import { ready } from "../data/games";
 .about-page li {
   margin: 10px 0;
 }
+.sister-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0 24px;
+}
+.sister-links a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+}
+.sister-links a:hover {
+  border-color: var(--wood);
+}
+.sister-links b {
+  color: var(--ink);
+}
+.sister-links span {
+  color: var(--gray);
+  font-size: 14px;
+}
 .cta {
   display: flex;
   align-items: center;
   gap: 20px;
   margin-top: 28px;
   flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .sister-links {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
