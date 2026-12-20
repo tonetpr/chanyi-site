@@ -26,6 +26,8 @@ function progressText(g) {
   return `${clearedOf(g.id)} / ${g.levelCount} 关已通`;
 }
 const totalCleared = computed(() => Object.keys(prefs.records).length);
+const fixedLevelCount = ready.reduce((sum, g) => sum + g.levelCount, 0);
+const randomModeCount = ready.filter((g) => g.hasRandomMode).length;
 function pick() {
   return ready[Math.floor(Math.random() * ready.length)].id;
 }
@@ -57,7 +59,7 @@ function pick() {
     </section>
     <div class="section-heading">
       <div><small>PLAY AT YOUR PACE</small><h2>择一局，慢慢解</h2></div>
-      <span>{{ ready.length }} 款雅戏 · {{ ready.reduce((n, g) => n + g.levelCount, 0) }} 道关卡</span>
+      <span>{{ ready.length }} 款雅戏 · {{ fixedLevelCount }} 道固定关 · {{ randomModeCount }} 种随机玩法</span>
     </div>
     <div class="filters">
       <button
@@ -87,8 +89,8 @@ function pick() {
           <div class="enter">
             {{
               clearedOf(g.id)
-                ? `共 ${g.levelCount} 关 · 最佳 ${best(g.id).steps} 步`
-                : `共 ${g.levelCount} 关 · 开始游玩`
+                ? `共 ${g.levelCount} 关${g.hasRandomMode ? ' · 含随机局' : ''} · 最佳 ${best(g.id).steps} 步`
+                : `共 ${g.levelCount} 关${g.hasRandomMode ? ' · 含随机局' : ''} · 开始游玩`
             }}
             <ArrowRight />
           </div>

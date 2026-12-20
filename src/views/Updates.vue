@@ -3,6 +3,7 @@ import { GitBranch, ArrowUpRight, Puzzle, Layers3 } from "lucide-vue-next";
 import { ready } from "../data/games";
 
 const totalLevels = ready.reduce((sum, game) => sum + game.levelCount, 0);
+const randomModes = ready.filter((game) => game.hasRandomMode).length;
 const workflow = "https://github.com/tonetpr/chanyi-site/actions/workflows/pages.yml";
 </script>
 
@@ -16,7 +17,7 @@ const workflow = "https://github.com/tonetpr/chanyi-site/actions/workflows/pages
     <div class="update-stats">
       <div><strong>{{ ready.length }}</strong><span>款可玩游戏</span></div>
       <div><strong>{{ totalLevels }}</strong><span>道固定关卡</span></div>
-      <div><strong>PWA</strong><span>可离线游玩</span></div>
+      <div><strong>{{ randomModes }}</strong><span>款含随机玩法</span></div>
     </div>
 
     <section class="note-list" aria-label="近期内容更新">

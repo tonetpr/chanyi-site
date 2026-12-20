@@ -17,11 +17,17 @@ function doneLevel(i) {
   return !!prefs.records[g.id + "-" + i];
 }
 const clearedCount = computed(() =>
-  levels.value.reduce((count, _, i) => count + Number(doneLevel(i)), 0),
+  levels.value.reduce(
+    (count, name, i) => count + Number(name !== "随机局" && doneLevel(i)),
+    0,
+  ),
+);
+const fixedCount = computed(
+  () => levels.value.filter((name) => name !== "随机局").length,
 );
 const progress = computed(() =>
-  levels.value.length
-    ? Math.round((clearedCount.value / levels.value.length) * 100)
+  fixedCount.value
+    ? Math.round((clearedCount.value / fixedCount.value) * 100)
     : 0,
 );
 </script>
@@ -65,8 +71,8 @@ const progress = computed(() =>
       <button :disabled="!steps" @click="undo"><Undo2 />撤销</button>
       <button @click="reset()"><RotateCcw />重置</button>
     </div>
-    <div class="level-progress" :aria-label="`已通关 ${clearedCount} / ${levels.length} 关`">
-      <div><span>修习进度</span><b>{{ clearedCount }} / {{ levels.length }} 关</b><span>{{ progress }}%</span></div>
+    <div class="level-progress" :aria-label="`已通关 ${clearedCount} / ${fixedCount} 关`">
+      <div><span>修习进度</span><b>{{ clearedCount }} / {{ fixedCount }} 关</b><span>{{ progress }}%</span></div>
       <i><b :style="{ width: `${progress}%` }" /></i>
     </div>
     <p>{{ hint }}</p>

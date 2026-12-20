@@ -10,7 +10,7 @@ import { ready } from "../data/games";
       <b>{{ ready.length }}</b>
       款古今中外经典的棋弈与巧思雅戏，共设
       {{ ready.reduce((sum, game) => sum + game.levelCount, 0) }}
-      道循序渐进的关卡与无尽随机局。
+      道固定关卡，另有 {{ ready.filter((game) => game.hasRandomMode).length }} 款支持随机开局。
     </p>
 
     <h2>四门雅戏</h2>

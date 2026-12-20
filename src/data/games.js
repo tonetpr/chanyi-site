@@ -149,7 +149,7 @@ const levelCounts = {
   leiyin: 12,
   ma: 32,
   qiao: 20,
-  quzi: 24,
+  quzi: 25,
   quan: 20,
   shi: 20,
   shu: 32,
@@ -158,5 +158,20 @@ const levelCounts = {
   xiang: 32,
   yinyang: 19,
 };
-games.forEach((game) => (game.levelCount = levelCounts[game.id]));
+const randomModes = new Set([
+  "yinyang",
+  "han",
+  "jiu",
+  "suan",
+  "quan",
+  "jieqi",
+  "luo",
+  "hua",
+  "deng",
+  "quzi",
+]);
+games.forEach((game) => {
+  game.hasRandomMode = randomModes.has(game.id);
+  game.levelCount = levelCounts[game.id] - Number(game.hasRandomMode);
+});
 export const ready = games.filter((g) => g.status === "ready");
