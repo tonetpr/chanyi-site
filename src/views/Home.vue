@@ -6,6 +6,13 @@ import { prefs, best } from "../core/storage";
 
 const active = ref("全部");
 const cats = ["全部", "棋弈", "解谜", "雅趣", "静心"];
+const ways = [
+  { title: "轻巧入门", desc: "规则简单，几步就能开局", ids: ["fututa", "jieqi", "quzi"] },
+  { title: "图形推理", desc: "观察形状与线索，慢慢拼出答案", ids: ["qiao", "shu", "deng"] },
+  { title: "安静慢解", desc: "不赶时间，顺着局面一步步走", ids: ["shi", "quan", "yinyang"] },
+  { title: "手谈策略", desc: "看全局、留后手，与电脑过招", ids: ["heibai", "wu", "xiang"] },
+];
+function gameOf(id) { return games.find((g) => g.id === id); }
 function catCount(c) {
   return c === "全部"
     ? games.length
@@ -39,6 +46,15 @@ function pick() {
     </div>
   </section>
   <main class="wrap">
+    <section id="ways" class="ways" aria-labelledby="ways-title">
+      <div class="ways-heading"><div><small>先从喜欢的玩法开始</small><h2 id="ways-title">按心情，择一局</h2></div><span>初来可从入门局起步；熟悉后再挑战深局</span></div>
+      <div class="ways-grid">
+        <div v-for="way in ways" :key="way.title" class="way-card">
+          <h3>{{ way.title }}</h3><p>{{ way.desc }}</p>
+          <RouterLink v-for="id in way.ids" :key="id" :to="'/games/' + id">{{ gameOf(id).name }}<ArrowRight /></RouterLink>
+        </div>
+      </div>
+    </section>
     <div class="section-heading">
       <div><small>PLAY AT YOUR PACE</small><h2>择一局，慢慢解</h2></div>
       <span>{{ ready.length }} 款雅戏 · {{ ready.reduce((n, g) => n + g.levelCount, 0) }} 道关卡</span>

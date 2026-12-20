@@ -6,6 +6,7 @@ import {
   Award,
   Info,
   GitBranch,
+  Sparkles,
   Shuffle,
   Volume2,
   VolumeX,
@@ -98,6 +99,9 @@ async function load(e) {
       <div class="nav-links">
         <RouterLink to="/" aria-label="游艺馆" :class="{ cur: route.path === '/' }">
           <Compass /><b>游艺馆</b>
+        </RouterLink>
+        <RouterLink to="/#ways" aria-label="玩法导览" title="玩法导览">
+          <Sparkles /><b>玩法</b>
         </RouterLink>
         <RouterLink
           to="/posts"
