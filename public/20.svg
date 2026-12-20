@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs><linearGradient id="wood" x2="1" y2="1"><stop stop-color="#93613a"/><stop offset="1" stop-color="#56321c"/></linearGradient><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#f4e8c8"/><stop offset="1" stop-color="#cda96c"/></linearGradient></defs>
+  <rect x="26" y="14" width="188" height="212" rx="18" fill="url(#wood)" stroke="#402414" stroke-width="5"/>
+  <rect x="39" y="27" width="162" height="186" rx="8" fill="#744925"/>
+  <g fill="url(#tile)" stroke="#9d784b" stroke-width="2"><rect x="49" y="38" width="42" height="42" rx="5"/><rect x="99" y="38" width="42" height="42" rx="5"/><rect x="149" y="38" width="42" height="42" rx="5"/><rect x="49" y="88" width="42" height="42" rx="5"/><rect x="99" y="88" width="42" height="42" rx="5"/><rect x="149" y="88" width="42" height="42" rx="5"/><rect x="49" y="138" width="42" height="42" rx="5"/><rect x="99" y="138" width="42" height="42" rx="5"/><rect x="149" y="138" width="42" height="42" rx="5"/></g>
+  <g fill="#554b3c" font-family="serif" font-size="23" font-weight="bold" text-anchor="middle"><text x="120" y="67">1</text><text x="170" y="117">2</text><text x="70" y="167">3</text></g>
+  <circle cx="120" cy="109" r="16" fill="#a8382b"/><path d="M120 89v-9m-14 14-7-7m28 7 7-7m-31 22h-9m37 0h9m-31 12-7 7m28-7 7 7m-14-5v9" fill="none" stroke="#a8382b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M91 191h58" stroke="#ead4a4" stroke-width="4" stroke-linecap="round"/>
+</svg>

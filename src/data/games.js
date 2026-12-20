@@ -109,6 +109,13 @@ export const games = [
     "置灯照廊，光影无冲",
     "从四邻满灯与零灯黑柱破局",
   ],
+  [
+    "leiyin",
+    "雷隐九宫",
+    "解谜",
+    "步步探雷，静心推断",
+    "先看数字，再数旗标",
+  ],
 ].map(([id, name, category, desc, title]) => ({
   id,
   name,
@@ -116,6 +123,7 @@ export const games = [
   desc,
   title,
   status: title ? "ready" : "coming",
+  ...(id === "leiyin" ? { cover: "/20.svg" } : {}),
 }));
 
 const levelCounts = {
@@ -130,6 +138,7 @@ const levelCounts = {
   jiu: 33,
   kongmingqi: 32,
   luo: 33,
+  leiyin: 12,
   ma: 32,
   qiao: 20,
   quan: 20,

@@ -22,7 +22,7 @@ export default {
       },
       workbox: {
         navigateFallback: null,
-        globPatterns: ["**/*.{js,css,html,png,webp,json}"],
+        globPatterns: ["**/*.{js,css,html,png,webp,svg,json}"],
       },
     }),
   ],

@@ -61,7 +61,7 @@ function pick() {
           :to="'/games/' + g.id"
         >
           <small>{{ g.category }}</small>
-          <img :src="'/' + i + '.webp'" alt="" loading="lazy" />
+          <img :src="g.cover || '/' + i + '.webp'" alt="" loading="lazy" />
           <h2>{{ g.name }}</h2>
           <p>{{ g.desc }}</p>
           <div class="card-progress" :aria-label="progressText(g)">

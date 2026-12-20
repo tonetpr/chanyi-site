@@ -20,6 +20,7 @@ import * as xiang from "../src/games/xiang/engine.js";
 import * as luo from "../src/games/luo/engine.js";
 import * as hua from "../src/games/hua/engine.js";
 import * as deng from "../src/games/deng/engine.js";
+import * as leiyin from "../src/games/leiyin/engine.js";
 
 test("peg 33 levels", () => {
   assert.equal(k.levels.length, 32);
@@ -302,5 +303,20 @@ test("deng pavilion lanterns 18 levels", () => {
     const b = deng.start(l);
     assert.ok(!deng.win(b));
     assert.ok(deng.win({ ...b, cells: b.solution }), name + " solution valid");
+  });
+});
+
+test("leiyin minesweeper 12 levels and safe first reveal", () => {
+  assert.equal(leiyin.levels.length, 12);
+  leiyin.levels.forEach((_, l) => {
+    const start = leiyin.start(l), opened = leiyin.reveal(start, 0);
+    assert.ok(opened);
+    assert.ok(!opened.lost);
+    assert.ok(opened.bombs.length === start.mines);
+    assert.ok(!opened.bombs.includes(0));
+    assert.equal(leiyin.win(start), false);
+    const marked = leiyin.flag(start, 1);
+    assert.ok(marked.flags.includes(1));
+    assert.equal(leiyin.reveal(marked, 1), undefined);
   });
 });

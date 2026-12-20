@@ -43,7 +43,7 @@ const cat = ref("全部");
           class="post"
           :to="'/posts/' + g.id"
         >
-          <img :src="'/' + i + '.webp'" width="74" height="74" alt="" />
+          <img :src="g.cover || '/' + i + '.webp'" width="74" height="74" alt="" />
           <div class="post-info">
             <b
               >{{ g.name }} <small>· {{ g.category }}</small></b
