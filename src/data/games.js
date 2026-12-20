@@ -117,4 +117,28 @@ export const games = [
   title,
   status: title ? "ready" : "coming",
 }));
+
+const levelCounts = {
+  chao: 32,
+  deng: 18,
+  fututa: 15,
+  han: 49,
+  heibai: 32,
+  hua: 16,
+  huarongdao: 32,
+  jieqi: 16,
+  jiu: 33,
+  kongmingqi: 32,
+  luo: 33,
+  ma: 32,
+  qiao: 20,
+  quan: 20,
+  shi: 20,
+  shu: 32,
+  suan: 37,
+  wu: 32,
+  xiang: 32,
+  yinyang: 19,
+};
+games.forEach((game) => (game.levelCount = levelCounts[game.id]));
 export const ready = games.filter((g) => g.status === "ready");

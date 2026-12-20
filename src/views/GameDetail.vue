@@ -9,12 +9,21 @@ import {
 } from "lucide-vue-next";
 import { session } from "../core/session";
 import { prefs } from "../core/storage";
+import { computed } from "vue";
 const g = useRoute().meta.game;
 const { level, levels, seconds, steps, won, note, hint, reset, undo, key } =
   session(g.id);
 function doneLevel(i) {
   return !!prefs.records[g.id + "-" + i];
 }
+const clearedCount = computed(() =>
+  levels.value.reduce((count, _, i) => count + Number(doneLevel(i)), 0),
+);
+const progress = computed(() =>
+  levels.value.length
+    ? Math.round((clearedCount.value / levels.value.length) * 100)
+    : 0,
+);
 </script>
 <template>
   <article class="detail">
@@ -55,6 +64,10 @@ function doneLevel(i) {
       <span><Clock3 /> {{ seconds }} 秒</span>
       <button :disabled="!steps" @click="undo"><Undo2 />撤销</button>
       <button @click="reset()"><RotateCcw />重置</button>
+    </div>
+    <div class="level-progress" :aria-label="`已通关 ${clearedCount} / ${levels.length} 关`">
+      <div><span>修习进度</span><b>{{ clearedCount }} / {{ levels.length }} 关</b><span>{{ progress }}%</span></div>
+      <i><b :style="{ width: `${progress}%` }" /></i>
     </div>
     <p>{{ hint }}</p>
     <b>{{ note }}</b>

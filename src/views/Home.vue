@@ -15,6 +15,9 @@ function clearedOf(id) {
   return Object.keys(prefs.records).filter((k) => k.startsWith(id + "-"))
     .length;
 }
+function progressText(g) {
+  return `${clearedOf(g.id)} / ${g.levelCount} 关已通`;
+}
 const totalCleared = computed(() => Object.keys(prefs.records).length);
 function pick() {
   return ready[Math.floor(Math.random() * ready.length)].id;
@@ -57,11 +60,15 @@ function pick() {
           <img :src="'/' + i + '.webp'" alt="" loading="lazy" />
           <h2>{{ g.name }}</h2>
           <p>{{ g.desc }}</p>
+          <div class="card-progress" :aria-label="progressText(g)">
+            <span>{{ progressText(g) }}</span>
+            <i><b :style="{ width: `${Math.min(100, clearedOf(g.id) / g.levelCount * 100)}%` }" /></i>
+          </div>
           <div class="enter">
             {{
               clearedOf(g.id)
-                ? `已破 ${clearedOf(g.id)} 关 · 最佳 ${best(g.id).steps} 步`
-                : "开始游玩"
+                ? `共 ${g.levelCount} 关 · 最佳 ${best(g.id).steps} 步`
+                : `共 ${g.levelCount} 关 · 开始游玩`
             }}
             <ArrowRight />
           </div>
