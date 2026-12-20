@@ -125,8 +125,6 @@ export const games = [
   ],
   ["shizi", "洛书活字", "解谜", "推移木牌，按序归位", "先安角位，再理横纵两线"],
   ["yunjun", "运粮棋阵", "解谜", "推箱入仓，步步留路", "先看目标仓位，再规划退路"],
-  ["jiulian", "九连环", "雅趣", "依次解环，循序而下", "先辨可动之环，再读余环之序"],
-  ["yibi", "窗格一笔", "静心", "循线而行，一笔成纹", "先找奇点，再决定起笔处"],
 ].map(([id, name, category, desc, title]) => ({
   id,
   name,
@@ -156,8 +154,6 @@ const levelCounts = {
   quzi: 25,
   shizi: 18,
   yunjun: 12,
-  jiulian: 4,
-  yibi: 12,
   quan: 20,
   shi: 20,
   shu: 32,
@@ -192,8 +188,6 @@ const audienceTags = {
   quzi: ["入门友好", "策略对弈"],
   shizi: ["观察推理"],
   yunjun: ["观察推理", "静心慢玩"],
-  jiulian: ["入门友好", "静心慢玩"],
-  yibi: ["观察推理", "静心慢玩"],
   heibai: ["策略对弈"],
   wu: ["策略对弈"],
   xiang: ["策略对弈"],
@@ -205,7 +199,5 @@ games.forEach((game) => {
   game.tags = audienceTags[game.id] || [];
   if (game.id === "shizi") game.cover = "/18.svg";
   if (game.id === "yunjun") game.cover = "/19.svg";
-  if (game.id === "jiulian") game.cover = "/15.svg";
-  if (game.id === "yibi") game.cover = "/16.svg";
 });
 export const ready = games.filter((g) => g.status === "ready");

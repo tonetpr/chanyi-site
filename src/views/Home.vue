@@ -11,8 +11,8 @@ const cats = ["全部", "棋弈", "解谜", "雅趣", "静心"];
 const scopes = ["全部玩法", "入门友好", "静心慢玩", "策略对弈", "随机开局"];
 const ways = [
   { title: "弈 · 棋阵推演", desc: "落子、取舍与残局推演", ids: ["kongmingqi", "xiang", "wu", "quzi"] },
-  { title: "巧 · 器物拼排", desc: "移牌、拼形与步步归位", ids: ["huarongdao", "qiao", "shizi", "fututa", "jiulian"] },
-  { title: "悟 · 静心逻辑", desc: "读线索、推箱子、慢慢解开", ids: ["deng", "shu", "yunjun", "jiu", "yibi"] },
+  { title: "巧 · 器物拼排", desc: "移牌、拼形与步步归位", ids: ["huarongdao", "qiao", "shizi", "fututa"] },
+  { title: "悟 · 静心逻辑", desc: "读线索、推箱子、慢慢解开", ids: ["deng", "shu", "yunjun", "jiu"] },
 ];
 function gameOf(id) { return games.find((g) => g.id === id); }
 function catCount(c) {
@@ -166,18 +166,6 @@ const visibleGames = computed(() => {
           <b>运粮棋阵 · 12 局</b>
           <p>推车入仓，观察死角与狭道，步步留路。</p>
           <span class="update-link">开始推演 →</span>
-        </RouterLink>
-        <RouterLink class="update-card" to="/games/jiulian">
-          <span class="update-mark">新游</span>
-          <b>九连环 · 四种环数</b>
-          <p>从三环入门，依规则逐环解扣，直至九环。</p>
-          <span class="update-link">解环入局 →</span>
-        </RouterLink>
-        <RouterLink class="update-card" to="/games/yibi">
-          <span class="update-mark">新游</span>
-          <b>窗格一笔 · 12 幅纹样</b>
-          <p>先辨奇点，再沿窗格线条一笔走完。</p>
-          <span class="update-link">循线落笔 →</span>
         </RouterLink>
         <a class="update-card" href="https://github.com/tonetpr/chanyi-site/actions/workflows/pages.yml" target="_blank" rel="noopener noreferrer">
           <span class="update-mark">发布</span>

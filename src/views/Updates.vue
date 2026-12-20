@@ -41,16 +41,6 @@ const workflow = "https://github.com/tonetpr/chanyi-site/actions/workflows/pages
         <span class="note-body"><small>每日挑战</small><b>新增 14 日题目回看</b><em>每日轮换固定关卡，可从馆务导航进入并重玩最近两周题目。</em></span>
         <ArrowUpRight class="note-arrow" />
       </RouterLink>
-      <RouterLink class="note-row" to="/games/jiulian">
-        <span class="note-icon"><Puzzle /></span>
-        <span class="note-body"><small>新游入馆</small><b>九连环 · 三、五、七、九环</b><em>按前环与前序环的扣合状态解环，体验逐层展开的古典器物谜题。</em></span>
-        <ArrowUpRight class="note-arrow" />
-      </RouterLink>
-      <RouterLink class="note-row" to="/games/yibi">
-        <span class="note-icon"><Layers3 /></span>
-        <span class="note-body"><small>新游入馆</small><b>窗格一笔 · 12 幅纹样</b><em>从奇点判断起笔处，沿相邻线段一笔走完窗格图案。</em></span>
-        <ArrowUpRight class="note-arrow" />
-      </RouterLink>
       <a class="note-row deployment-row" :href="workflow" target="_blank" rel="noopener noreferrer">
         <span class="note-icon"><GitBranch /></span>
         <span class="note-body"><small>自动部署</small><b>GitHub Pages 发布工作流</b><em>每次推送到 main 后自动构建并部署。点开查看最近运行、构建步骤和部署日志。</em></span>
