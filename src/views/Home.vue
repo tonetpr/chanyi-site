@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { ArrowRight, Shuffle, Award, ExternalLink, CalendarDays, Search } from "lucide-vue-next";
+import { ArrowRight, Shuffle, Award, ExternalLink, CalendarDays, Search, X } from "lucide-vue-next";
 import { games, ready } from "../data/games";
 import { prefs, best } from "../core/storage";
 
@@ -97,9 +97,9 @@ const visibleGames = computed(() => {
       </button>
     </div>
     <div class="game-discovery">
-      <label class="game-search"><Search /><input v-model="search" type="search" placeholder="搜游戏名、玩法或类别" aria-label="搜索游戏" /></label>
+      <label class="game-search"><Search /><input v-model="search" type="search" placeholder="搜游戏名、玩法或类别" aria-label="搜索游戏" /><button v-if="search" class="clear-search" type="button" aria-label="清空搜索" @click="search = ''"><X /></button></label>
       <label class="scope-select"><span>玩法</span><select v-model="scope" aria-label="按玩法筛选"><option v-for="s in scopes" :key="s">{{ s }}</option></select></label>
-      <span class="result-count">找到 {{ visibleGames.length }} 款</span>
+      <span class="result-count" role="status" aria-live="polite" aria-atomic="true">找到 {{ visibleGames.length }} 款</span>
     </div>
     <div class="cards">
       <template v-for="{ game: g, index: i } in visibleGames" :key="g.id">

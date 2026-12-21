@@ -28,6 +28,21 @@ button:disabled {
   opacity: 0.45;
   cursor: default;
 }
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  border: 2px solid var(--red);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+}
+.skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.route-content { scroll-margin-top: 82px; }
 svg {
   vertical-align: middle;
   width: 20px;
@@ -270,6 +285,8 @@ h3 {
   font-size: 14px;
 }
 .game-search input::placeholder { color:var(--gray); opacity:.8; }
+.game-search .clear-search { display:grid; flex:0 0 36px; width:36px; height:36px; place-items:center; border-radius:5px; color:var(--gray); }
+.game-search .clear-search svg { width:17px; height:17px; }
 .scope-select { display:flex; align-items:center; gap:6px; color:var(--gray); font-size:13px; }
 .scope-select select { max-width:150px; }
 .result-count { color:var(--gray); font-size:13px; white-space:nowrap; }
@@ -1036,6 +1053,8 @@ pre {
     gap: 11px;
     font-size: 14px;
   }
+  .nav-links > a:nth-of-type(2),
+  .nav-links > a:nth-of-type(6) { display: none; }
   .nav-links span {
     display: none;
   }

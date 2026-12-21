@@ -91,6 +91,7 @@ async function load(e) {
 }
 </script>
 <template>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
   <header>
     <nav class="wrap">
       <RouterLink class="brand" to="/">
@@ -158,7 +159,9 @@ async function load(e) {
       </div>
     </nav>
   </header>
-  <RouterView :key="route.path" />
+  <div id="main-content" class="route-content" tabindex="-1">
+    <RouterView :key="route.path" />
+  </div>
   <footer class="site-footer">
     <div class="wrap foot-grid">
       <div class="foot-brand">
@@ -176,6 +179,7 @@ async function load(e) {
         <RouterLink to="/posts">典籍攻略</RouterLink>
         <RouterLink to="/records">弈谱成就</RouterLink>
         <RouterLink to="/about">馆藏志</RouterLink>
+        <RouterLink to="/updates">馆务记录</RouterLink>
       </div>
       <div class="foot-actions">
         <button @click="backup"><Download />导出记录</button>
